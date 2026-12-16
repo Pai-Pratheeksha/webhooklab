@@ -1,0 +1,253 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum DeliveryStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  RETRYING
+  FAILED
+  DEAD_LETTER
+  CANCELLED
+}
+
+enum AttemptStatus {
+  STARTED
+  SUCCEEDED
+  FAILED
+  ABANDONED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+}
+
+// ==========================================
+// USER
+// ==========================================
+
+model User {
+  id           String @id @default(uuid()) @db.Uuid
+  name         String @db.VarChar(100)
+  email        String @unique @db.VarChar(254)
+  passwordHash String
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  projects Project[]
+
+  @@map("users")
+}
+
+// ==========================================
+// PROJECT
+// ==========================================
+
+model Project {
+  id          String  @id @default(uuid()) @db.Uuid
+  ownerId     String  @db.Uuid
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(500)
+
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  apiKeys    ApiKey[]
+  endpoints  Endpoint[]
+  events     Event[]
+  deliveries Delivery[]
+
+  @@index([ownerId, deletedAt])
+  @@map("projects")
+}
+
+// ==========================================
+// API KEY
+// ==========================================
+
+model ApiKey {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  name      String @db.VarChar(100)
+
+  keyPrefix String @db.VarChar(32)
+  keyHash   String @unique @db.VarChar(128)
+
+  lastUsedAt DateTime? @db.Timestamptz(3)
+  expiresAt  DateTime? @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, revokedAt])
+  @@index([keyPrefix])
+  @@map("api_keys")
+}
+
+// ==========================================
+// WEBHOOK ENDPOINT
+// ==========================================
+
+model Endpoint {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+
+  name            String   @db.VarChar(100)
+  url             String   @db.VarChar(2048)
+  encryptedSecret String
+  eventTypes      String[] @default([])
+  isActive        Boolean  @default(true)
+
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  deliveries Delivery[]
+
+  @@unique([projectId, id])
+  @@index([projectId, isActive, deletedAt])
+  @@map("endpoints")
+}
+
+// ==========================================
+// EVENT
+// ==========================================
+
+model Event {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+
+  type           String  @db.VarChar(150)
+  payload        Json    @db.JsonB
+  idempotencyKey String? @db.VarChar(255)
+  requestHash    String  @db.VarChar(64)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  deliveries Delivery[]
+
+  @@unique([projectId, id])
+  @@unique([projectId, idempotencyKey])
+  @@index([projectId, createdAt])
+  @@index([projectId, type, createdAt])
+  @@map("events")
+}
+
+// ==========================================
+// DELIVERY
+// ==========================================
+
+model Delivery {
+  id         String @id @default(uuid()) @db.Uuid
+  projectId  String @db.Uuid
+  eventId    String @db.Uuid
+  endpointId String @db.Uuid
+
+  status DeliveryStatus @default(PENDING)
+
+  replayNumber Int @default(0)
+  attemptCount Int @default(0)
+  maxAttempts  Int @default(5)
+
+  nextAttemptAt  DateTime? @default(now()) @db.Timestamptz(3)
+  leaseExpiresAt DateTime? @db.Timestamptz(3)
+  leaseToken     String?   @db.Uuid
+
+  deliveredAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  event Event @relation(fields: [projectId, eventId], references: [projectId, id], onDelete: Restrict)
+
+  endpoint Endpoint @relation(fields: [projectId, endpointId], references: [projectId, id], onDelete: Restrict)
+
+  attempts      DeliveryAttempt[]
+  outboxEntries OutboxEntry[]
+
+  @@unique([eventId, endpointId, replayNumber])
+  @@index([projectId, status, createdAt])
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseExpiresAt])
+  @@index([endpointId, createdAt])
+  @@map("deliveries")
+}
+
+// ==========================================
+// DELIVERY ATTEMPT
+// ==========================================
+
+model DeliveryAttempt {
+  id         String @id @default(uuid()) @db.Uuid
+  deliveryId String @db.Uuid
+
+  attemptNumber Int
+  status        AttemptStatus @default(STARTED)
+
+  statusCode   Int?
+  responseBody String?
+  errorMessage String?
+  durationMs   Int?
+
+  startedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  completedAt DateTime? @db.Timestamptz(3)
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+
+  @@unique([deliveryId, attemptNumber])
+  @@map("delivery_attempts")
+}
+
+// ==========================================
+// TRANSACTIONAL OUTBOX
+// ==========================================
+
+model OutboxEntry {
+  id         String @id @default(uuid()) @db.Uuid
+  deliveryId String @db.Uuid
+
+  status OutboxStatus @default(PENDING)
+
+  dispatchNumber Int @default(1)
+  attemptCount   Int @default(0)
+
+  availableAt    DateTime  @default(now()) @db.Timestamptz(3)
+  leaseExpiresAt DateTime? @db.Timestamptz(3)
+  leaseToken     String?   @db.Uuid
+
+  lastError   String?
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+
+  @@unique([deliveryId, dispatchNumber])
+  @@index([status, availableAt])
+  @@index([status, leaseExpiresAt])
+  @@map("outbox_entries")
+}
