@@ -6,24 +6,28 @@ const envSchema = z.object({
     .enum(["development", "test", "production"])
     .default("development"),
 
-  PORT: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(65535)
-    .default(4000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
 
   DATABASE_URL: z.url({
-    protocol: /^postgres(ql)?$/
+    protocol: /^postgres(ql)?$/,
   }),
 
   REDIS_URL: z.url({
-    protocol: /^rediss?$/
-  })
+    protocol: /^rediss?$/,
+  }),
+
+  JWT_SECRET: z.string().regex(/^[a-fA-F0-9]{128}$/),
+
+  JWT_EXPIRES_IN_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(60)
+    .max(3600)
+    .default(900),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -33,7 +37,7 @@ if (!result.success) {
     "Invalid environment configuration:",
     result.error.issues.map((issue) => ({
       field: issue.path.join("."),
-      message: issue.message
+      message: issue.message,
     }))
   );
 

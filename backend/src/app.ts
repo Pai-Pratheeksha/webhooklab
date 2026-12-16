@@ -6,9 +6,15 @@ import { logger } from "./config/logger.js";
 import { checkDatabaseHealth } from "./config/database.js";
 import { checkRedisHealth } from "./config/redis.js";
 
+import helmet from "helmet";
+import authRoutes from "./modules/auth/auth.routes.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+import { AppError } from "./utils/app-error.js";
+
 const app = express();
 
 app.disable("x-powered-by");
+app.use(helmet());
 
 app.use(
   pinoHttp({
@@ -53,5 +59,15 @@ app.get("/health/ready", async (_req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+app.use("/api/v1/auth", authRoutes);
+
+app.use((_req, _res, next) => {
+  next(
+    new AppError(404, "Route not found", "ROUTE_NOT_FOUND")
+  );
+});
+
+app.use(errorHandler);
 
 export default app;
