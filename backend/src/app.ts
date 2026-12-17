@@ -10,6 +10,7 @@ import helmet from "helmet";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import { AppError } from "./utils/app-error.js";
+import projectRoutes from "./modules/projects/project.routes.js";
 
 const app = express();
 
@@ -61,6 +62,7 @@ app.get("/health/ready", async (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/projects", projectRoutes);
 
 app.use((_req, _res, next) => {
   next(

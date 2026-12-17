@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:deploy": "prisma migrate deploy",
     "test:db": "tsx scripts/test-prisma.ts && tsx scripts/test-database.ts && tsx scripts/test-constraints.ts",
-    "test:auth": "tsx scripts/test-auth.ts"
+    "test:auth": "tsx scripts/test-auth.ts",
+    "test:projects": "tsx scripts/test-projects.ts"
   },
   "keywords": [],
   "author": "",
