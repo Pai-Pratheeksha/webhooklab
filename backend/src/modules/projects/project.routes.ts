@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { authenticate } from "../../middleware/auth.middleware.js";
+
+import {
+  authenticate,
+} from "../../middleware/auth.middleware.js";
 
 import {
   create,
@@ -9,9 +12,13 @@ import {
   remove,
 } from "./project.controller.js";
 
+import apiKeyRoutes from "../api-keys/api-key.routes.js";
+
 const router = Router();
 
 router.use(authenticate);
+
+router.use("/:projectId/api-keys", apiKeyRoutes);
 
 router.post("/", create);
 router.get("/", list);
