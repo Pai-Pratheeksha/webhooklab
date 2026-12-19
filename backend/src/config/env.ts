@@ -28,6 +28,11 @@ const envSchema = z.object({
     .min(60)
     .max(3600)
     .default(900),
+
+  WEBHOOK_ENCRYPTION_KEY: z.string().regex(
+    /^[a-fA-F0-9]{64}$/,
+    "WEBHOOK_ENCRYPTION_KEY must contain 64 hexadecimal characters"
+  ),
 });
 
 const result = envSchema.safeParse(process.env);
