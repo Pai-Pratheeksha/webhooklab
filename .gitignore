@@ -38,3 +38,7 @@ Thumbs.db
 /backend/.windsurf/
 /backend/.agents/
 /backend/skills-lock.json
+
+# Local Cloudflare Tunnel executable
+/cloudflared
+/cloudflared.exe

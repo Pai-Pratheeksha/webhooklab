@@ -21,7 +21,9 @@
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
     "dev:publisher": "tsx watch src/publisher.ts",
-    "start:publisher": "node dist/publisher.js"
+    "start:publisher": "node dist/publisher.js",
+    "dev:worker": "tsx watch src/worker.ts",
+    "start:worker": "node dist/worker.js"
   },
   "keywords": [],
   "author": "",
