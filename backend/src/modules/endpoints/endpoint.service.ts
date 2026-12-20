@@ -224,6 +224,44 @@ export async function updateProjectEndpoint(
       );
     }
 
+    if (input.url !== undefined) {
+      const existingEndpoint = await tx.endpoint.findFirst({
+        where: {
+          id: endpointId,
+          projectId,
+          deletedAt: null,
+        },
+        select: {
+          url: true,
+        },
+      });
+
+      if (!existingEndpoint) {
+        throw new AppError(
+          404,
+          "Endpoint not found",
+          "ENDPOINT_NOT_FOUND"
+        );
+      }
+
+      if (existingEndpoint.url !== validatedUrl) {
+        const deliveryCount = await tx.delivery.count({
+          where: {
+            endpointId,
+            projectId,
+          },
+        });
+
+        if (deliveryCount > 0) {
+          throw new AppError(
+            409,
+            "Create a new endpoint to change the destination of an endpoint with delivery history",
+            "ENDPOINT_URL_CHANGE_NOT_ALLOWED"
+          );
+        }
+      }
+    }
+
     const result = await tx.endpoint.updateMany({
       where: {
         id: endpointId,
