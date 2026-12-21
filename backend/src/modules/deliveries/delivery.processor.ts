@@ -145,6 +145,8 @@ export async function processDelivery(
           "X-Webhook-Attempt": String(
             delivery.attemptCount
           ),
+
+          "X-Webhook-Replay-Number": String(context.replayNumber),
         }
       );
 
