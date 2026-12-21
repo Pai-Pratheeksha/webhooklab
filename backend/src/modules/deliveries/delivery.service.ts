@@ -96,6 +96,7 @@ export async function getDeliveryContext(
     select: {
       id: true,
       projectId: true,
+      replayNumber: true,
       attemptCount: true,
       maxAttempts: true,
 

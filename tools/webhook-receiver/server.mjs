@@ -78,29 +78,29 @@ const server = createServer(async (req, res) => {
   const body = Buffer.concat(chunks).toString("utf8");
 
   const timestamp = req.headers["x-webhook-timestamp"];
+  const signature = req.headers["x-webhook-signature"];
 
-    const signature = req.headers["x-webhook-signature"];
-
-    if (!verifySignature(timestamp, body, signature)) {
+  if (!verifySignature(timestamp, body, signature)) {
     console.log("Webhook rejected: Invalid signature");
 
     res.writeHead(401, {
-        "Content-Type": "application/json",
+      "Content-Type": "application/json",
     });
 
     res.end(
-        JSON.stringify({
+      JSON.stringify({
         received: false,
         error: "Invalid webhook signature",
-        })
+      })
     );
 
     return;
-    }
+  }
 
   console.log("Webhook signature verified successfully");
 
   const deliveryId = req.headers["x-webhook-delivery-id"];
+  const replayNumber = req.headers["x-webhook-replay-number"];
 
   let payload;
 
@@ -112,6 +112,89 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  // Simulate permanent failure on every delivery and replay.
+  if (payload?.data?.simulateAlwaysFail === true) {
+    console.log(
+      `Simulating permanent failure (400), replay #${replayNumber}`
+    );
+
+    res.writeHead(400, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(
+      JSON.stringify({
+        received: false,
+        error: "Simulated persistent permanent failure",
+      })
+    );
+
+    return;
+  }
+
+  // Simulate retry exhaustion on every delivery and replay.
+  if (payload?.data?.simulateAlwaysRetry === true) {
+    console.log(
+      `Simulating temporary failure (503), replay #${replayNumber}`
+    );
+
+    res.writeHead(503, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(
+      JSON.stringify({
+        received: false,
+        error: "Simulated persistent temporary failure",
+      })
+    );
+
+    return;
+  }
+
+  // Simulate permanent failure only on the original delivery.
+  if (
+    payload?.data?.simulatePermanentFailure === true &&
+    replayNumber === "0"
+  ) {
+    console.log("Simulating permanent failure (400)");
+
+    res.writeHead(400, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(
+      JSON.stringify({
+        received: false,
+        error: "Simulated permanent failure",
+      })
+    );
+
+    return;
+  }
+
+  // Simulate retry exhaustion only on the original delivery.
+  if (
+    payload?.data?.simulateRetryExhaustion === true &&
+    replayNumber === "0"
+  ) {
+    console.log("Simulating persistent temporary failure (503)");
+
+    res.writeHead(503, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(
+      JSON.stringify({
+        received: false,
+        error: "Simulated persistent temporary failure",
+      })
+    );
+
+    return;
+  }
+
+  // Simulate two temporary failures before succeeding.
   if (
     payload?.data?.simulateFailure === true &&
     typeof deliveryId === "string"
@@ -123,7 +206,7 @@ const server = createServer(async (req, res) => {
       deliveryAttempts.set(deliveryId, attempts);
 
       console.log(
-        `Simulating temporary failure: attempt ${attempts}`
+        `Simulating temporary failure: attempt ${attempts}, replay #${replayNumber}`
       );
 
       res.writeHead(503, {
@@ -147,15 +230,11 @@ const server = createServer(async (req, res) => {
 
   console.log("Event ID:", req.headers["x-webhook-id"]);
 
-  console.log(
-    "Delivery ID:",
-    req.headers["x-webhook-delivery-id"]
-  );
+  console.log("Delivery ID:", deliveryId);
 
-  console.log(
-    "Attempt:",
-    req.headers["x-webhook-attempt"]
-  );
+  console.log("Replay Number:", replayNumber);
+
+  console.log("Attempt:", req.headers["x-webhook-attempt"]);
 
   console.log("Payload:", body);
 
