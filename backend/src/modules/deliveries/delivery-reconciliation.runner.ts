@@ -95,8 +95,14 @@ export async function reconcileDeliveries(): Promise<number> {
       );
 
       // Never treat a Redis error as a missing job.
-      // Retry this candidate during a later iteration.
-      break;
+      if (queueRedis.status !== "ready") {
+        break;
+      }
+
+      // Revisit failed candidates during the next full scan.
+      reconciliationCursor = candidate.deliveryId;
+
+      continue;
     }
   }
 

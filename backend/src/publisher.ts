@@ -8,7 +8,9 @@ import { queueRedis } from "./config/queue-redis.js";
 import { deliveryQueue } from "./queues/delivery.queue.js";
 
 import {
+  OUTBOX_BATCH_SIZE,
   OUTBOX_POLL_INTERVAL_MS,
+  OUTBOX_BUSY_POLL_INTERVAL_MS,
   DELIVERY_RECONCILIATION_INTERVAL_MS,
 } from "./queues/queue.constants.js";
 
@@ -22,7 +24,13 @@ import {
 
 let shuttingDown = false;
 
-let lastReconciliationAt = 0;
+let reconciliationTask: Promise<void> | null = null;
+
+let reconciliationTimer:
+  ReturnType<typeof setInterval> | undefined;
+
+let shutdownTimer:
+  ReturnType<typeof setTimeout> | undefined;
 
 function requestShutdown(signal: string): void {
   if (shuttingDown) {
@@ -31,34 +39,28 @@ function requestShutdown(signal: string): void {
 
   shuttingDown = true;
 
+  if (reconciliationTimer) {
+    clearInterval(reconciliationTimer);
+    reconciliationTimer = undefined;
+  }
+
   logger.info(
     { signal },
     "Publisher shutdown requested"
   );
 
-  const timeout = setTimeout(() => {
+  shutdownTimer = setTimeout(() => {
     logger.error("Publisher shutdown timed out");
     process.exit(1);
   }, 15000);
 
-  timeout.unref();
+  shutdownTimer.unref();
 }
 
 process.on("SIGINT", () => requestShutdown("SIGINT"));
 process.on("SIGTERM", () => requestShutdown("SIGTERM"));
 
 async function runReconciliation(): Promise<void> {
-  const now = Date.now();
-
-  if (
-    now - lastReconciliationAt <
-    DELIVERY_RECONCILIATION_INTERVAL_MS
-  ) {
-    return;
-  }
-
-  lastReconciliationAt = now;
-
   try {
     const recovered = await reconcileDeliveries();
 
@@ -76,11 +78,32 @@ async function runReconciliation(): Promise<void> {
   }
 }
 
+function scheduleReconciliation(): void {
+  if (
+    shuttingDown ||
+    reconciliationTask ||
+    queueRedis.status !== "ready"
+  ) {
+    return;
+  }
+
+  reconciliationTask = runReconciliation().finally(() => {
+    reconciliationTask = null;
+  });
+}
+
 async function runPublisher(): Promise<void> {
   logger.info("WebhookLab outbox publisher started");
 
+  reconciliationTimer = setInterval(
+    scheduleReconciliation,
+    DELIVERY_RECONCILIATION_INTERVAL_MS
+  );
+
   try {
     while (!shuttingDown) {
+      let pollDelayMs = OUTBOX_POLL_INTERVAL_MS;
+
       try {
         if (queueRedis.status === "wait") {
           await queueRedis.connect();
@@ -99,8 +122,9 @@ async function runPublisher(): Promise<void> {
             );
           }
 
-          if (!shuttingDown) {
-            await runReconciliation();
+          if (count >= OUTBOX_BATCH_SIZE) {
+            pollDelayMs =
+              OUTBOX_BUSY_POLL_INTERVAL_MS;
           }
         }
       } catch (error) {
@@ -111,11 +135,20 @@ async function runPublisher(): Promise<void> {
       }
 
       if (!shuttingDown) {
-        await sleep(OUTBOX_POLL_INTERVAL_MS);
+        await sleep(pollDelayMs);
       }
     }
   } finally {
     logger.info("Closing publisher resources");
+
+    if (reconciliationTimer) {
+      clearInterval(reconciliationTimer);
+      reconciliationTimer = undefined;
+    }
+
+    if (reconciliationTask) {
+      await reconciliationTask;
+    }
 
     try {
       await deliveryQueue.close();
@@ -127,6 +160,11 @@ async function runPublisher(): Promise<void> {
       } finally {
         await db.end();
       }
+    }
+
+    if (shutdownTimer) {
+      clearTimeout(shutdownTimer);
+      shutdownTimer = undefined;
     }
 
     logger.info("Publisher stopped gracefully");

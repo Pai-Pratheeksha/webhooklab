@@ -17,7 +17,18 @@ export function isPublicIp(address: string): boolean {
   try {
     const parsed = ipaddr.process(address);
 
-    return parsed.range() === "unicast";
+    if (parsed.range() !== "unicast") {
+      return false;
+    }
+
+    if (parsed.kind() === "ipv6") {
+      return (parsed as ipaddr.IPv6).match(
+        ipaddr.IPv6.parse("2000::"),
+        3
+      );
+    }
+
+    return true;
   } catch {
     return false;
   }

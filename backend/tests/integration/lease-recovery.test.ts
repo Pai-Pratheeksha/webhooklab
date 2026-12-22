@@ -153,11 +153,12 @@ describe("Lease recovery", () => {
   }
 
   it("recovers an expired delivery lease", async () => {
-    const { delivery } = await createDelivery();
+    const { delivery, outbox } = await createDelivery();
 
     const claimed = await claimDelivery(
       delivery.id,
-      1
+      1,
+      outbox.id
     );
 
     expect(claimed).not.toBeNull();
@@ -212,11 +213,12 @@ describe("Lease recovery", () => {
   });
 
   it("dead-letters an expired final attempt", async () => {
-    const { delivery } = await createDelivery(1);
+    const { delivery, outbox } = await createDelivery(1);
 
     const claimed = await claimDelivery(
       delivery.id,
-      1
+      1,
+      outbox.id
     );
 
     expect(claimed).not.toBeNull();
@@ -259,11 +261,12 @@ describe("Lease recovery", () => {
   });
 
   it("rejects completion by an expired worker", async () => {
-    const { delivery } = await createDelivery();
+    const { delivery, outbox } = await createDelivery();
 
     const claimed = await claimDelivery(
       delivery.id,
-      1
+      1,
+      outbox.id
     );
 
     expect(claimed).not.toBeNull();
@@ -293,11 +296,12 @@ describe("Lease recovery", () => {
   });
 
   it("prevents concurrent duplicate lease recovery", async () => {
-    const { delivery } = await createDelivery();
+    const { delivery, outbox } = await createDelivery();
 
     const claimed = await claimDelivery(
       delivery.id,
-      1
+      1,
+      outbox.id
     );
 
     expect(claimed).not.toBeNull();
@@ -322,11 +326,12 @@ describe("Lease recovery", () => {
   });
 
   it("does not recover an unexpired delivery lease", async () => {
-    const { delivery } = await createDelivery();
+    const { delivery, outbox } = await createDelivery();
 
     const claimed = await claimDelivery(
       delivery.id,
-      1
+      1,
+      outbox.id
     );
 
     expect(claimed).not.toBeNull();

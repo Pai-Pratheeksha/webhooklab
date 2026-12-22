@@ -4,9 +4,19 @@ export const DELIVERY_JOB_NAME = "deliver-webhook";
 
 export const OUTBOX_BATCH_SIZE = 25;
 
+export const OUTBOX_PUBLISH_CONCURRENCY = 5;
+
 export const OUTBOX_POLL_INTERVAL_MS = 1000;
 
+export const OUTBOX_BUSY_POLL_INTERVAL_MS = 50;
+
 export const OUTBOX_LEASE_DURATION_MS = 60000;
+
+export const OUTBOX_RETRY_BASE_DELAY_MS = 1000;
+
+export const OUTBOX_RETRY_MAX_DELAY_MS = 60000;
+
+export const OUTBOX_RETRY_JITTER_RATIO = 0.2;
 
 export const DELIVERY_WORKER_CONCURRENCY = 5;
 
