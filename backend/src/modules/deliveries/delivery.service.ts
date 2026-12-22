@@ -8,9 +8,8 @@ import {
 } from "../../queues/queue.constants.js";
 
 import {
-  DELIVERY_RETRY_BASE_DELAY_MS,
-  DELIVERY_RETRY_MAX_DELAY_MS,
-} from "../../queues/queue.constants.js";
+  calculateRetryDelay,
+} from "../../utils/retry-delay.js";
 
 export interface ClaimedDelivery {
   id: string;
@@ -30,6 +29,18 @@ export async function claimDelivery(
   const leaseToken = randomUUID();
 
   return prisma.$transaction(async (tx) => {
+    const lockedDelivery = await tx.$queryRaw<
+      { id: string }[]
+    >`
+      SELECT id
+      FROM "deliveries"
+      WHERE id = ${deliveryId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedDelivery.length === 0) {
+      return null;
+    }
     const deliveries = await tx.$queryRaw<ClaimedDelivery[]>`
       UPDATE "deliveries" AS d
       SET
@@ -142,17 +153,6 @@ export interface DeliveryResult {
   errorMessage?: string;
   durationMs: number;
 }
-
-function calculateRetryDelay(
-  attemptCount: number
-): number {
-  return Math.min(
-    DELIVERY_RETRY_BASE_DELAY_MS *
-      2 ** Math.min(attemptCount - 1, 20),
-    DELIVERY_RETRY_MAX_DELAY_MS
-  );
-}
-
 
 export async function completeDelivery(
   delivery: ClaimedDelivery,

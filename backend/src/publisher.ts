@@ -1,4 +1,3 @@
-
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { logger } from "./config/logger.js";
@@ -10,13 +9,20 @@ import { deliveryQueue } from "./queues/delivery.queue.js";
 
 import {
   OUTBOX_POLL_INTERVAL_MS,
+  DELIVERY_RECONCILIATION_INTERVAL_MS,
 } from "./queues/queue.constants.js";
 
 import {
   publishOutboxBatch,
 } from "./modules/outbox/outbox.publisher.js";
 
+import {
+  reconcileDeliveries,
+} from "./modules/deliveries/delivery-reconciliation.runner.js";
+
 let shuttingDown = false;
+
+let lastReconciliationAt = 0;
 
 function requestShutdown(signal: string): void {
   if (shuttingDown) {
@@ -41,6 +47,35 @@ function requestShutdown(signal: string): void {
 process.on("SIGINT", () => requestShutdown("SIGINT"));
 process.on("SIGTERM", () => requestShutdown("SIGTERM"));
 
+async function runReconciliation(): Promise<void> {
+  const now = Date.now();
+
+  if (
+    now - lastReconciliationAt <
+    DELIVERY_RECONCILIATION_INTERVAL_MS
+  ) {
+    return;
+  }
+
+  lastReconciliationAt = now;
+
+  try {
+    const recovered = await reconcileDeliveries();
+
+    if (recovered > 0) {
+      logger.info(
+        { recovered },
+        "Delivery reconciliation completed"
+      );
+    }
+  } catch (error) {
+    logger.error(
+      { err: error },
+      "Delivery reconciliation failed"
+    );
+  }
+}
+
 async function runPublisher(): Promise<void> {
   logger.info("WebhookLab outbox publisher started");
 
@@ -51,7 +86,10 @@ async function runPublisher(): Promise<void> {
           await queueRedis.connect();
         }
 
-        if (queueRedis.status === "ready") {
+        if (
+          !shuttingDown &&
+          queueRedis.status === "ready"
+        ) {
           const count = await publishOutboxBatch();
 
           if (count > 0) {
@@ -59,6 +97,10 @@ async function runPublisher(): Promise<void> {
               { count },
               "Outbox batch processed"
             );
+          }
+
+          if (!shuttingDown) {
+            await runReconciliation();
           }
         }
       } catch (error) {
