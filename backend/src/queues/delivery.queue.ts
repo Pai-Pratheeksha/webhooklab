@@ -38,11 +38,20 @@ deliveryQueue.on("error", (error) => {
   );
 });
 
+export function getDeliveryJobId(
+  deliveryId: string,
+  dispatchNumber: number
+): string {
+  return `${deliveryId}-${dispatchNumber}`;
+}
+
 export async function enqueueDelivery(
   data: DeliveryJobData
 ) {
-  const jobId =
-    `${data.deliveryId}-${data.dispatchNumber}`;
+  const jobId = getDeliveryJobId(
+    data.deliveryId,
+    data.dispatchNumber
+  );
 
   return deliveryQueue.add(
     DELIVERY_JOB_NAME,

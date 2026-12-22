@@ -72,6 +72,9 @@ export async function markOutboxPublished(
       id: entryId,
       status: "PROCESSING",
       leaseToken,
+      leaseExpiresAt: {
+        gt: new Date(),
+      },
     },
     data: {
       status: "PUBLISHED",
@@ -89,8 +92,17 @@ export async function rescheduleOutboxEntry(
   entry: ClaimedOutboxEntry,
   errorMessage: string
 ): Promise<boolean> {
+  const baseDelayMs = Math.min(
+  1000 * 2 ** Math.min(entry.attemptCount - 1, 6),
+  60000
+);
+
+const jitterMs = Math.floor(
+    Math.random() * baseDelayMs * 0.2
+  );
+
   const delayMs = Math.min(
-    1000 * 2 ** Math.min(entry.attemptCount - 1, 6),
+    baseDelayMs + jitterMs,
     60000
   );
 
@@ -99,6 +111,9 @@ export async function rescheduleOutboxEntry(
       id: entry.id,
       status: "PROCESSING",
       leaseToken: entry.leaseToken,
+      leaseExpiresAt: {
+        gt: new Date(),
+      },
     },
     data: {
       status: "PENDING",
