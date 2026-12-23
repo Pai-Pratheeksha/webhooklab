@@ -3,7 +3,9 @@ import { pinoHttp } from "pino-http";
 import { randomUUID } from "node:crypto";
 
 import helmet from "helmet";
+import cors from "cors";
 
+import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 
 import {
@@ -72,6 +74,37 @@ app.use((_req, res, next) => {
 
   next();
 });
+
+app.use(
+  cors({
+    origin: env.CORS_ALLOWED_ORIGINS,
+
+    methods: [
+      "GET",
+      "POST",
+      "PATCH",
+      "DELETE",
+      "OPTIONS",
+    ],
+
+    allowedHeaders: [
+      "Authorization",
+      "Content-Type",
+      "X-API-Key",
+      "Idempotency-Key",
+    ],
+
+    exposedHeaders: [
+      "X-Request-ID",
+    ],
+
+    credentials: false,
+
+    maxAge: 600,
+
+    optionsSuccessStatus: 204,
+  })
+);
 
 app.get("/health/live", (_req, res) => {
   res.status(200).json({

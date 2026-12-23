@@ -29,6 +29,33 @@ const envSchema = z.object({
     ])
     .default("info"),
 
+  CORS_ALLOWED_ORIGINS: z
+    .string()
+    .default("http://localhost:5173,http://127.0.0.1:5173")
+    .transform((value) =>
+      [...new Set(
+        value.split(",").map((origin) => origin.trim())
+          .filter(Boolean)
+      )]
+    )
+    .refine(
+      (origins) =>
+        origins.length > 0 &&
+        origins.every((origin) => {
+          try {
+            const url = new URL(origin);
+
+            return (
+              ["http:", "https:"].includes(url.protocol) &&
+              url.origin === origin
+            );
+          } catch {
+            return false;
+          }
+        }),
+      "CORS_ALLOWED_ORIGINS must contain valid HTTP or HTTPS origins"
+    ),
+
   DATABASE_URL: z.url({
     protocol: /^postgres(ql)?$/,
   }),

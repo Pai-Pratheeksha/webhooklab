@@ -1,0 +1,168 @@
+# System Architecture
+
+## Overview
+
+WebhookLab separates event ingestion, job publishing, and webhook delivery into independent processes.
+
+This allows the API to accept events without waiting for external webhook endpoints to respond.
+
+## Core Components
+
+| Component | Responsibility |
+|---|---|
+| REST API | Authentication, configuration, ingestion and monitoring |
+| PostgreSQL | Authoritative application and delivery state |
+| Outbox Publisher | Publishes committed delivery jobs to Redis |
+| Redis and BullMQ | Asynchronous job scheduling and execution |
+| Delivery Worker | Executes signed HTTPS requests and records outcomes |
+| Reconciliation | Recovers missing or invalid queue jobs |
+
+## Event Processing Flow
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant P as PostgreSQL
+    participant O as Outbox Publisher
+    participant Q as Redis
+    participant W as Worker
+    participant E as Endpoint
+
+    C->>A: Publish event
+    A->>P: Transaction - event, deliveries, outbox
+    P-->>A: Commit
+    A-->>C: 202 Accepted
+    O->>P: Claim outbox entries
+    O->>Q: Publish delivery jobs
+    O->>P: Mark entries published
+    Q->>W: Execute job
+    W->>P: Claim delivery lease
+    W->>E: Signed HTTPS request
+    E-->>W: HTTP response
+    W->>P: Record attempt and delivery outcome
+```
+
+## Database Entities
+
+| Entity | Purpose |
+|---|---|
+| User | Account and authentication information |
+| Project | Ownership and resource isolation |
+| ApiKey | Project-scoped ingestion credentials |
+| Endpoint | Webhook destination and subscriptions |
+| Event | Accepted event and payload |
+| Delivery | Delivery lifecycle for an event and endpoint |
+| DeliveryAttempt | Individual execution history |
+| OutboxEntry | Durable queue publication record |
+
+## Delivery Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING
+    PENDING --> PROCESSING
+    RETRYING --> PROCESSING
+    PROCESSING --> SUCCEEDED
+    PROCESSING --> RETRYING
+    PROCESSING --> FAILED
+    PROCESSING --> DEAD_LETTER
+    PROCESSING --> CANCELLED
+```
+
+- PENDING: Awaiting execution.
+- PROCESSING: Claimed by a worker.
+- SUCCEEDED: Endpoint returned a successful response.
+- RETRYING: Another attempt is scheduled.
+- FAILED: Permanent delivery failure.
+- DEAD_LETTER: Retry attempts exhausted.
+- CANCELLED: Delivery cancelled by processing eligibility checks.
+
+Replay creates a new delivery record instead of modifying the original failed delivery.
+
+## Reliability Mechanisms
+
+### Transactional Outbox
+
+Events, delivery records and outbox entries are committed in one database transaction.
+
+Redis availability is not required to persist an accepted event.
+
+### Idempotency
+
+Clients can provide an Idempotency-Key header.
+
+Repeated requests with the same project, key and equivalent event content return the existing event. Reusing the key with different content produces a conflict.
+
+### Retry Policy
+
+- Default maximum attempts: 5
+- Initial retry delay: 5 seconds
+- Exponential backoff
+- Positive jitter to reduce synchronized retries
+- Maximum retry delay: 300 seconds
+- Webhook request timeout: 10 seconds
+
+HTTP 2xx responses are successful.
+
+HTTP 408, 425, 429 and 5xx responses are retryable. Other non-success HTTP responses are treated as permanent failures.
+
+Transport errors are classified according to whether retrying is appropriate.
+
+### Lease Recovery
+
+Delivery and outbox processing use time-limited leases.
+
+Expired leases can be recovered. Lease tokens and dispatch validation prevent stale workers from overwriting newer database state.
+
+### Queue Reconciliation
+
+PostgreSQL remains the source of truth when Redis jobs are lost.
+
+Reconciliation detects eligible deliveries whose published jobs are missing or no longer executable and creates a new dispatch.
+
+### Delivery Semantics
+
+WebhookLab provides at-least-once delivery semantics for eligible deliveries, subject to retry limits and endpoint availability.
+
+Exactly-once execution is not guaranteed. Receivers should implement idempotent processing.
+
+## Security
+
+- JWT-based dashboard authentication
+- Argon2id password hashing
+- Hashed project API keys
+- AES-256-GCM encrypted signing secrets
+- HMAC-SHA256 webhook signatures
+- Project ownership authorization
+- HTTPS-only webhook destinations
+- DNS validation and public IP restrictions
+- DNS-pinned outbound connections
+- Redirects disabled
+- Authentication rate limiting
+- Explicit CORS origin allowlist
+- Request and response size limits
+
+## Operational Defaults
+
+| Setting | Default |
+|---|---|
+| Worker concurrency | 5 |
+| Outbox publishing concurrency | 5 |
+| Outbox batch size | 25 |
+| Delivery lease duration | 60 seconds |
+| Outbox lease duration | 60 seconds |
+| Delivery recovery interval | 10 seconds |
+| Reconciliation interval | 15 seconds |
+| Reconciliation grace period | 60 seconds |
+| Maximum captured response body | 8 KiB |
+
+These defaults are intended for the current application workload. They are not maximum capacity guarantees.
+
+## Observability
+
+The system records request IDs, event IDs, delivery IDs, attempt numbers, response status codes, execution durations and delivery outcomes.
+
+Liveness and readiness endpoints support infrastructure monitoring.
+
+See backend-validation.md for validation results and known limitations.
