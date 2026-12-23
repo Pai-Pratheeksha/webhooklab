@@ -1,0 +1,83 @@
+
+import { useState } from "react";
+import { ChevronRight, Menu } from "lucide-react";
+import { useLocation } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+import { AppSidebar } from "./app-sidebar";
+import { ThemeToggle } from "./theme-toggle";
+
+const pageTitles: Record<string, string> = {
+  "/": "Overview",
+  "/projects": "Projects",
+  "/endpoints": "Endpoints",
+  "/api-keys": "API Keys",
+  "/events": "Events",
+  "/deliveries": "Deliveries",
+};
+
+export function AppHeader() {
+  const { pathname } = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const pageTitle = pageTitles[pathname] ?? "Workspace";
+
+  return (
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur md:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <Sheet
+          open={mobileMenuOpen}
+          onOpenChange={setMobileMenuOpen}
+        >
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              className="lg:hidden"
+              aria-label="Open navigation"
+            >
+              <Menu className="size-5" />
+            </Button>
+          </SheetTrigger>
+
+          <SheetContent
+            side="left"
+            className="w-64 gap-0 p-0"
+          >
+            <SheetTitle className="sr-only">
+              Navigation
+            </SheetTitle>
+
+            <SheetDescription className="sr-only">
+              Navigate between WebhookLab pages.
+            </SheetDescription>
+
+            <AppSidebar
+              onNavigate={() => setMobileMenuOpen(false)}
+            />
+          </SheetContent>
+        </Sheet>
+
+        <span className="hidden text-sm text-muted-foreground sm:inline">
+          Workspace
+        </span>
+
+        <ChevronRight className="hidden size-4 text-muted-foreground sm:block" />
+
+        <span className="truncate text-sm font-medium">
+          {pageTitle}
+        </span>
+      </div>
+
+      <ThemeToggle />
+    </header>
+  );
+}
