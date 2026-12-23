@@ -1,9 +1,12 @@
-
 import { logger } from "../../config/logger.js";
 
 import {
   enqueueDelivery,
 } from "../../queues/delivery.queue.js";
+
+import {
+  OUTBOX_PUBLISH_CONCURRENCY,
+} from "../../queues/queue.constants.js";
 
 import {
   claimOutboxEntries,
@@ -80,17 +83,45 @@ export async function publishOutboxBatch(): Promise<number> {
     "Outbox entries claimed"
   );
 
-  const results = await Promise.allSettled(
-    entries.map((entry) => publishEntry(entry))
-  );
+  let nextIndex = 0;
 
-  for (const result of results) {
-    if (result.status === "rejected") {
-      logger.error(
-        "Outbox entry processing failed; lease recovery will retry"
-      );
+  async function publishNext(): Promise<void> {
+    while (nextIndex < entries.length) {
+      const entry = entries[nextIndex++];
+
+      if (!entry) {
+        return;
+      }
+
+      try {
+        await publishEntry(entry);
+      } catch (error) {
+        logger.error(
+          {
+            outboxEntryId: entry.id,
+            deliveryId: entry.deliveryId,
+            errorName:
+              error instanceof Error
+                ? error.name
+                : "UnknownError",
+          },
+          "Outbox entry processing failed; lease recovery will retry"
+        );
+      }
     }
   }
+
+  const concurrency = Math.min(
+    OUTBOX_PUBLISH_CONCURRENCY,
+    entries.length
+  );
+
+  await Promise.all(
+    Array.from(
+      { length: concurrency },
+      () => publishNext()
+    )
+  );
 
   return entries.length;
 }

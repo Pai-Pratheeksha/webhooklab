@@ -1,10 +1,10 @@
 
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import ipaddr from "ipaddr.js";
 
 import {
   validateWebhookUrlSyntax,
+  isPublicIp,
 } from "./webhook-url.js";
 
 import { request } from "node:https";
@@ -14,30 +14,13 @@ import {
   WEBHOOK_MAX_RESPONSE_BYTES,
 } from "../queues/queue.constants.js";
 
+import { performance } from "node:perf_hooks";
+import { AppError } from "./app-error.js";
+import { WebhookError } from "./webhook-error.js";
+
 interface ResolvedAddress {
   address: string;
   family: 4 | 6;
-}
-
-function isPublicAddress(address: string): boolean {
-  try {
-    const parsed = ipaddr.process(address);
-
-    if (parsed.range() !== "unicast") {
-      return false;
-    }
-
-    if (parsed.kind() === "ipv6") {
-      return (parsed as ipaddr.IPv6).match(
-        ipaddr.IPv6.parse("2000::"),
-        3
-      );
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export async function resolveWebhookDestination(
@@ -46,10 +29,21 @@ export async function resolveWebhookDestination(
   url: URL;
   address: ResolvedAddress;
 }> {
-  const normalizedUrl =
-    validateWebhookUrlSyntax(rawUrl);
+  let url: URL;
 
-  const url = new URL(normalizedUrl);
+  try {
+    url = validateWebhookUrlSyntax(rawUrl);
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw new WebhookError(
+        "INVALID_DESTINATION",
+        "Webhook destination violates URL policy",
+        false
+      );
+    }
+
+    throw error;
+  }
 
   const hostname = url.hostname
     .replace(/^\[/, "")
@@ -57,21 +51,43 @@ export async function resolveWebhookDestination(
 
   const family = isIP(hostname);
 
-  const addresses = family
-    ? [{ address: hostname, family }]
-    : await lookup(hostname, {
-        all: true,
-        verbatim: true,
-      });
+  let addresses: {
+    address: string;
+    family: number;
+  }[];
+
+  try {
+    addresses = family
+      ? [{ address: hostname, family }]
+      : await lookup(hostname, {
+          all: true,
+          verbatim: true,
+        });
+  } catch {
+    throw new WebhookError(
+      "DNS_RESOLUTION_FAILED",
+      "Webhook hostname could not be resolved",
+      true
+    );
+  }
+
+  if (addresses.length === 0) {
+    throw new WebhookError(
+      "DNS_RESOLUTION_FAILED",
+      "Webhook hostname has no IP addresses",
+      true
+    );
+  }
 
   if (
-    addresses.length === 0 ||
     addresses.some(
-      (entry) => !isPublicAddress(entry.address)
+      (entry) => !isPublicIp(entry.address)
     )
   ) {
-    throw new Error(
-      "Webhook destination is not a public IP address"
+    throw new WebhookError(
+      "BLOCKED_DESTINATION",
+      "Webhook destination resolves to a blocked IP address",
+      false
     );
   }
 
@@ -81,8 +97,10 @@ export async function resolveWebhookDestination(
     !selected ||
     (selected.family !== 4 && selected.family !== 6)
   ) {
-    throw new Error(
-      "Unable to resolve webhook destination"
+    throw new WebhookError(
+      "DNS_RESOLUTION_FAILED",
+      "Unable to resolve webhook destination",
+      true
     );
   }
 
@@ -95,7 +113,6 @@ export async function resolveWebhookDestination(
   };
 }
 
-
 export interface WebhookHttpResult {
   statusCode: number;
   responseBody: string;
@@ -107,7 +124,7 @@ export async function sendWebhookRequest(
   body: string,
   headers: Record<string, string>
 ): Promise<WebhookHttpResult> {
-  const startedAt = Date.now();
+  const startedAt = performance.now();
 
   const controller = new AbortController();
 
@@ -122,7 +139,11 @@ export async function sendWebhookRequest(
       new Promise<never>((_, reject) => {
         controller.signal.addEventListener(
           "abort",
-          () => reject(new Error("Webhook request timed out")),
+          () => reject(new WebhookError(
+                "REQUEST_TIMEOUT",
+                "Webhook request timed out",
+                true
+              )),
           { once: true }
         );
       }),
@@ -183,19 +204,51 @@ export async function sendWebhookRequest(
             });
 
             res.on("end", () => {
+              const statusCode = res.statusCode;
+
+              if (
+                statusCode === undefined ||
+                !Number.isInteger(statusCode) ||
+                statusCode < 100 ||
+                statusCode > 599
+              ) {
+                reject(new WebhookError(
+                  "INVALID_RESPONSE",
+                  "Invalid HTTP response status",
+                  true
+                ));
+                return;
+              }
+
               resolve({
-                statusCode: res.statusCode ?? 0,
+                statusCode,
                 responseBody: Buffer.concat(chunks)
                   .toString("utf8"),
-                durationMs: Date.now() - startedAt,
+                durationMs: Math.round(
+                  performance.now() - startedAt
+                ),
               });
             });
 
             res.on("error", reject);
 
+            res.on("close", () => {
+              if (!res.complete) {
+                reject(new WebhookError(
+                  "INCOMPLETE_RESPONSE",
+                  "Incomplete webhook response",
+                  true
+                ));
+              }
+            });
+
             res.on("aborted", () => {
               reject(
-                new Error("Webhook response aborted")
+                new WebhookError(
+                  "INCOMPLETE_RESPONSE",
+                  "Webhook response aborted",
+                  true
+                )
               );
             });
           }

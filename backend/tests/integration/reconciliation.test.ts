@@ -39,6 +39,8 @@ import {
   createTestProject,
 } from "../helpers/auth.js";
 
+import { setTimeout as sleep } from "node:timers/promises";
+
 describe("Redis queue-loss reconciliation", () => {
   let userId: string;
   let projectId: string;
@@ -272,15 +274,44 @@ describe("Redis queue-loss reconciliation", () => {
     // A stale dispatch must not claim the delivery.
     const staleClaim = await claimDelivery(
       delivery.id,
-      1
+      1,
+      originalOutbox.id
     );
 
     expect(staleClaim).toBeNull();
 
+    // A valid dispatch number with an incorrect outbox ID
+    // must not claim the delivery.
+    const invalidOutboxClaim = await claimDelivery(
+    delivery.id,
+    2,
+    randomUUID()
+    );
+
+    expect(invalidOutboxClaim).toBeNull();
+
+    // An older outbox ID must not match a newer dispatch.
+    const mismatchedOutboxClaim = await claimDelivery(
+    delivery.id,
+    2,
+    originalOutbox.id
+    );
+
+    expect(mismatchedOutboxClaim).toBeNull();
+
+    const beforeValidClaim =
+    await prisma.delivery.findUniqueOrThrow({
+        where: { id: delivery.id },
+    });
+
+    expect(beforeValidClaim.status).toBe("PENDING");
+    expect(beforeValidClaim.attemptCount).toBe(0);
+
     // The recovered dispatch can claim it.
     const validClaim = await claimDelivery(
       delivery.id,
-      2
+      2,
+      entries[1]!.id
     );
 
     expect(validClaim).not.toBeNull();
@@ -289,7 +320,8 @@ describe("Redis queue-loss reconciliation", () => {
     // A duplicate claim must be rejected.
     const duplicateClaim = await claimDelivery(
       delivery.id,
-      2
+      2,
+      entries[1]!.id
     );
 
     expect(duplicateClaim).toBeNull();
@@ -378,9 +410,146 @@ describe("Redis queue-loss reconciliation", () => {
     // The original dispatch is no longer valid.
     const staleClaim = await claimDelivery(
         delivery.id,
-        1
+        1,
+      outbox.id
     );
 
     expect(staleClaim).toBeNull();
+    });
+
+    it("rejects a stale worker waiting on a reconciliation lock", async () => {
+    const past = new Date(Date.now() - 120_000);
+
+    const event = await prisma.event.create({
+        data: {
+        projectId,
+        type: "recovery.test",
+        payload: { testCase: "worker-reconciliation-race" },
+        requestHash: "c".repeat(64),
+        idempotencyKey: randomUUID(),
+        },
+    });
+
+    const delivery = await prisma.delivery.create({
+        data: {
+        projectId,
+        eventId: event.id,
+        endpointId,
+        status: "PENDING",
+        attemptCount: 0,
+        maxAttempts: 5,
+        nextAttemptAt: past,
+        },
+    });
+
+    const originalOutbox = await prisma.outboxEntry.create({
+        data: {
+        deliveryId: delivery.id,
+        dispatchNumber: 1,
+        status: "PUBLISHED",
+        attemptCount: 1,
+        availableAt: past,
+        publishedAt: past,
+        },
+    });
+
+    const workerClaims: ReturnType<typeof claimDelivery>[] = [];
+
+    // Simulate the reconciliation transaction.
+    await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+        SELECT id
+        FROM "deliveries"
+        WHERE id = ${delivery.id}::uuid
+        FOR UPDATE
+        `;
+
+        const [{ pid }] = await tx.$queryRaw<
+        { pid: number }[]
+        >`SELECT pg_backend_pid() AS pid` as [{ pid: number }];
+
+        // Start a worker claim while the delivery is locked.
+        const workerClaim = claimDelivery(
+        delivery.id,
+        1,
+        originalOutbox.id
+        );
+
+        workerClaims.push(workerClaim);
+
+        // Prevent an unhandled rejection while the transaction runs.
+        void workerClaim.catch(() => {});
+
+        let workerBlocked = false;
+
+        // Confirm PostgreSQL is actually blocking the worker.
+        for (let i = 0; i < 40; i++) {
+        const rows = await tx.$queryRaw<
+            { blocked: boolean }[]
+        >`
+            SELECT EXISTS (
+            SELECT 1
+            FROM pg_stat_activity AS a
+            WHERE ${pid}::integer =
+                ANY(pg_blocking_pids(a.pid))
+            ) AS blocked
+        `;
+
+        if (rows[0]?.blocked) {
+            workerBlocked = true;
+            break;
+        }
+
+        await sleep(25);
+        }
+
+        expect(workerBlocked).toBe(true);
+
+        // Create a newer dispatch before releasing the lock.
+        await tx.outboxEntry.create({
+        data: {
+            deliveryId: delivery.id,
+            dispatchNumber: 2,
+            status: "PENDING",
+            availableAt: past,
+        },
+        });
+    });
+
+    const staleClaim = await workerClaims[0]!;
+
+    expect(staleClaim).toBeNull();
+
+    const updated =
+        await prisma.delivery.findUniqueOrThrow({
+        where: { id: delivery.id },
+        });
+
+    expect(updated.status).toBe("PENDING");
+    expect(updated.attemptCount).toBe(0);
+    expect(updated.leaseToken).toBeNull();
+
+    const attempts = await prisma.deliveryAttempt.count({
+        where: { deliveryId: delivery.id },
+    });
+
+    expect(attempts).toBe(0);
+
+    const entries = await prisma.outboxEntry.findMany({
+        where: { deliveryId: delivery.id },
+        orderBy: { dispatchNumber: "asc" },
+    });
+
+    expect(entries).toHaveLength(2);
+
+    // The latest dispatch should still be claimable.
+    const validClaim = await claimDelivery(
+        delivery.id,
+        2,
+        entries[1]!.id
+    );
+
+    expect(validClaim).not.toBeNull();
+    expect(validClaim!.attemptCount).toBe(1);
     });
 });

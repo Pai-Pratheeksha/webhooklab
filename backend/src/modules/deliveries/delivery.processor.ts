@@ -23,6 +23,9 @@ import {
   type DeliveryResult,
 } from "./delivery.service.js";
 
+import { performance } from "node:perf_hooks";
+import { WebhookError } from "../../utils/webhook-error.js";
+
 function classifyHttpStatus(
   statusCode: number
 ): DeliveryOutcome {
@@ -48,7 +51,8 @@ export async function processDelivery(
 ): Promise<void> {
   const delivery = await claimDelivery(
     job.deliveryId,
-    job.dispatchNumber
+    job.dispatchNumber,
+    job.outboxEntryId
   );
 
   if (!delivery) {
@@ -60,7 +64,10 @@ export async function processDelivery(
     return;
   }
 
-  const startedAt = Date.now();
+  const startedAt = performance.now();
+
+  const elapsedMs = () =>
+    Math.round(performance.now() - startedAt);
 
   logger.info(
     {
@@ -76,6 +83,11 @@ export async function processDelivery(
   );
 
   if (!context) {
+    logger.warn(
+      { deliveryId: delivery.id },
+      "Delivery context unavailable or lease expired"
+    );
+
     throw new Error("Delivery context unavailable");
   }
 
@@ -90,7 +102,7 @@ export async function processDelivery(
       outcome: "CANCELLED",
       errorMessage:
         "Project or endpoint is no longer active",
-      durationMs: Date.now() - startedAt,
+      durationMs: elapsedMs(),
     };
   } else {
     const body = JSON.stringify({
@@ -100,76 +112,82 @@ export async function processDelivery(
       data: context.event.payload,
     });
 
-    const timestamp = Math.floor(Date.now() / 1000);
-
-    let secret: string;
+    let secret: string | undefined;
 
     try {
-    secret = decryptSecret(
+      secret = decryptSecret(
         context.endpoint.encryptedSecret
-    );
+      );
     } catch {
-    await completeDelivery(delivery, {
-        outcome: "PERMANENT_FAILURE",
-        errorMessage: "Unable to decrypt endpoint signing secret",
-        durationMs: Date.now() - startedAt,
-    });
-
-    logger.error(
+      logger.error(
         { deliveryId: delivery.id },
         "Signing secret decryption failed"
-    );
-
-    return;
+      );
     }
 
-    const signature = generateWebhookSignature(
-    secret,
-    timestamp,
-    body
-    );
+    if (!secret) {
+      result = {
+        outcome: "PERMANENT_FAILURE",
+        errorMessage:
+          "Unable to decrypt endpoint signing secret",
+        durationMs: elapsedMs(),
+      };
+    } else {
+      const timestamp = Math.floor(Date.now() / 1000);
 
-    try {
-    const response = await sendWebhookRequest(
-        context.endpoint.url,
-        body,
-        {
-          "X-Webhook-Id": context.event.id,
-
-          "X-Webhook-Delivery-Id": delivery.id,
-
-          "X-Webhook-Timestamp": String(timestamp),
-
-          "X-Webhook-Signature": signature,
-
-          "X-Webhook-Attempt": String(
-            delivery.attemptCount
-          ),
-
-          "X-Webhook-Replay-Number": String(context.replayNumber),
-        }
+      const signature = generateWebhookSignature(
+        secret,
+        timestamp,
+        body
       );
 
-      result = {
-        outcome: classifyHttpStatus(
-          response.statusCode
-        ),
+      try {
+        const response = await sendWebhookRequest(
+          context.endpoint.url,
+          body,
+          {
+            "X-Webhook-Id": context.event.id,
 
-        statusCode: response.statusCode,
+            "X-Webhook-Delivery-Id": delivery.id,
 
-        responseBody: response.responseBody,
+            "X-Webhook-Timestamp": String(timestamp),
 
-        durationMs: response.durationMs,
-      };
-    } catch {
-      result = {
-        outcome: "RETRYABLE_FAILURE",
+            "X-Webhook-Signature": signature,
 
-        errorMessage:
-          "Webhook request failed or timed out",
+            "X-Webhook-Attempt": String(
+              delivery.attemptCount
+            ),
 
-        durationMs: Date.now() - startedAt,
-      };
+            "X-Webhook-Replay-Number": String(
+              context.replayNumber
+            ),
+          }
+        );
+
+        result = {
+          outcome: classifyHttpStatus(
+            response.statusCode
+          ),
+          statusCode: response.statusCode,
+          responseBody: response.responseBody,
+          durationMs: response.durationMs,
+        };
+      } catch (error) {
+        const knownError = error instanceof WebhookError;
+
+        result = {
+          outcome:
+            knownError && !error.retryable
+              ? "PERMANENT_FAILURE"
+              : "RETRYABLE_FAILURE",
+
+          errorMessage: knownError
+            ? error.message
+            : "Webhook request failed or timed out",
+
+          durationMs: elapsedMs(),
+        };
+      }
     }
   }
 

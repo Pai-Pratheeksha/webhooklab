@@ -38,14 +38,14 @@ export async function findReconciliationCandidates(
 
       AND d."attemptCount" < d."maxAttempts"
 
-      AND d."nextAttemptAt" <= NOW() - (
+      AND d."nextAttemptAt" <= statement_timestamp() - (
         ${DELIVERY_RECONCILIATION_GRACE_MS}::integer
         * INTERVAL '1 millisecond'
       )
 
       AND o.status = 'PUBLISHED'
 
-      AND o."publishedAt" <= NOW() - (
+      AND o."publishedAt" <= statement_timestamp() - (
         ${DELIVERY_RECONCILIATION_GRACE_MS}::integer
         * INTERVAL '1 millisecond'
       )
@@ -65,72 +65,79 @@ export async function rescheduleStrandedDelivery(
   candidate: ReconciliationCandidate
 ): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
-    // Lock the delivery before revalidating its state.
-    const deliveries = await tx.$queryRaw<
+    const locked = await tx.$queryRaw<
       { id: string }[]
     >`
       SELECT id
       FROM "deliveries"
       WHERE id = ${candidate.deliveryId}::uuid
+      FOR UPDATE
+    `;
 
-        AND status IN ('PENDING', 'RETRYING')
+    if (locked.length === 0) {
+      return false;
+    }
 
-        AND "attemptCount" < "maxAttempts"
+    const eligible = await tx.$queryRaw<
+      {
+        dispatchNumber: number;
+        now: Date;
+      }[]
+    >`
+      SELECT
+        o."dispatchNumber",
+        statement_timestamp() AS now
 
-        AND "nextAttemptAt" <= NOW() - (
+      FROM "deliveries" AS d
+
+      JOIN LATERAL (
+        SELECT
+          id,
+          status,
+          "dispatchNumber",
+          "publishedAt"
+        FROM "outbox_entries"
+        WHERE "deliveryId" = d.id
+        ORDER BY "dispatchNumber" DESC
+        LIMIT 1
+      ) AS o ON TRUE
+
+      WHERE d.id = ${candidate.deliveryId}::uuid
+
+        AND d.status IN ('PENDING', 'RETRYING')
+
+        AND d."attemptCount" < d."maxAttempts"
+
+        AND d."nextAttemptAt" <= statement_timestamp() - (
           ${DELIVERY_RECONCILIATION_GRACE_MS}::integer
           * INTERVAL '1 millisecond'
         )
 
-      FOR UPDATE
+        AND o.id = ${candidate.outboxEntryId}::uuid
+
+        AND o."dispatchNumber" =
+          ${candidate.dispatchNumber}::integer
+
+        AND o.status = 'PUBLISHED'
+
+        AND o."publishedAt" <= statement_timestamp() - (
+          ${DELIVERY_RECONCILIATION_GRACE_MS}::integer
+          * INTERVAL '1 millisecond'
+        )
     `;
 
-    if (deliveries.length === 0) {
+    const latest = eligible[0];
+
+    if (!latest) {
       return false;
     }
 
-    // Another process may have already recovered it.
-    const latestOutbox = await tx.outboxEntry.findFirst({
-      where: {
-        deliveryId: candidate.deliveryId,
-      },
-
-      orderBy: {
-        dispatchNumber: "desc",
-      },
-
-      select: {
-        id: true,
-        status: true,
-        dispatchNumber: true,
-        publishedAt: true,
-      },
-    });
-
-    if (
-      !latestOutbox ||
-      latestOutbox.id !== candidate.outboxEntryId ||
-      latestOutbox.status !== "PUBLISHED" ||
-      latestOutbox.dispatchNumber !==
-        candidate.dispatchNumber ||
-      !latestOutbox.publishedAt ||
-      latestOutbox.publishedAt.getTime() >
-        Date.now() - DELIVERY_RECONCILIATION_GRACE_MS
-    ) {
-      return false;
-    }
-
-    // Schedule a new dispatch without consuming an attempt.
     await tx.outboxEntry.create({
       data: {
         deliveryId: candidate.deliveryId,
-
-        dispatchNumber:
-          latestOutbox.dispatchNumber + 1,
-
+        dispatchNumber: latest.dispatchNumber + 1,
         status: "PENDING",
-
-        availableAt: new Date(),
+        availableAt: latest.now,
       },
     });
 

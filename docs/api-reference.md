@@ -1,0 +1,348 @@
+# API Reference
+
+## Base URL
+
+http://127.0.0.1:4000/api/v1
+
+## Authentication
+
+Dashboard and project management requests require:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+External event ingestion requires:
+
+```http
+X-API-Key: <project_api_key>
+```
+
+JSON requests use:
+
+```http
+Content-Type: application/json
+```
+
+## Response Format
+
+Successful JSON responses:
+
+```json
+{
+  "success": true,
+  "data": {}
+}
+```
+
+Error responses:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Error description"
+  }
+}
+```
+
+Successful deletion and revocation operations return HTTP 204 without a response body.
+
+## Authentication APIs
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /auth/register | Register account |
+| POST | /auth/login | Authenticate account |
+| GET | /auth/me | Get authenticated user |
+
+Registration:
+
+```json
+{
+  "name": "Developer",
+  "email": "developer@example.com",
+  "password": "secure-password-example"
+}
+```
+
+Login:
+
+```json
+{
+  "email": "developer@example.com",
+  "password": "secure-password-example"
+}
+```
+
+Registration and login return user information and an accessToken.
+
+The default access token lifetime is 900 seconds.
+
+## Project APIs
+
+All routes require JWT authentication.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /projects | Create project |
+| GET | /projects | List projects |
+| GET | /projects/:id | Get project |
+| PATCH | /projects/:id | Update project |
+| DELETE | /projects/:id | Soft-delete project |
+
+Example creation body:
+
+```json
+{
+  "name": "Commerce Platform",
+  "description": "Order processing webhooks"
+}
+```
+
+## API Key Management
+
+All routes require JWT authentication.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /projects/:projectId/api-keys | Create key |
+| GET | /projects/:projectId/api-keys | List keys |
+| DELETE | /projects/:projectId/api-keys/:keyId | Revoke key |
+
+Example creation body:
+
+```json
+{
+  "name": "Commerce Integration"
+}
+```
+
+The raw API key is returned only during creation.
+
+Store it securely. Subsequent list requests do not return the raw key.
+
+## Endpoint Management
+
+All routes require JWT authentication.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /projects/:projectId/endpoints | Create endpoint |
+| GET | /projects/:projectId/endpoints | List endpoints |
+| GET | /projects/:projectId/endpoints/:endpointId | Get endpoint |
+| PATCH | /projects/:projectId/endpoints/:endpointId | Update endpoint |
+| DELETE | /projects/:projectId/endpoints/:endpointId | Soft-delete endpoint |
+
+Example creation body:
+
+```json
+{
+  "name": "Order Receiver",
+  "url": "https://your-service.example/webhook",
+  "eventTypes": ["order.created"],
+  "isActive": true
+}
+```
+
+Replace the example URL with a publicly reachable HTTPS endpoint.
+
+An empty eventTypes array subscribes to all event types.
+
+The signing secret is returned during endpoint creation and must be stored securely.
+
+Endpoint URLs cannot be changed after delivery history exists.
+
+Deactivate an endpoint using:
+
+```json
+{
+  "isActive": false
+}
+```
+
+## Event Ingestion
+
+POST /events
+
+Authentication: project API key.
+
+Optional header:
+
+```http
+Idempotency-Key: order-1001-created
+```
+
+Request:
+
+```json
+{
+  "type": "order.created",
+  "payload": {
+    "orderId": "1001",
+    "amount": 1500,
+    "currency": "INR"
+  }
+}
+```
+
+Example response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "event": {
+      "id": "<event_id>",
+      "type": "order.created",
+      "createdAt": "<timestamp>"
+    },
+    "deliveryCount": 1,
+    "duplicate": false
+  }
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 202 | New event accepted |
+| 200 | Existing idempotent event returned |
+| 400 | Invalid request |
+| 401 | Invalid or missing API key |
+| 409 | Idempotency conflict |
+| 413 | Request body too large |
+
+Acceptance does not mean that delivery has already succeeded.
+
+## Event Monitoring
+
+All routes require JWT authentication.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /projects/:projectId/events | List events |
+| GET | /projects/:projectId/events/:eventId | Get event details |
+
+List query parameters:
+
+- page
+- limit
+- type
+
+## Delivery Monitoring
+
+All routes require JWT authentication.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /projects/:projectId/deliveries | List deliveries |
+| GET | /projects/:projectId/deliveries/:deliveryId | Get delivery |
+| GET | /projects/:projectId/deliveries/:deliveryId/attempts | List attempts |
+| POST | /projects/:projectId/deliveries/:deliveryId/replay | Replay delivery |
+
+Delivery list filters:
+
+- page
+- limit
+- status
+- eventId
+- endpointId
+
+Supported delivery statuses:
+
+- PENDING
+- PROCESSING
+- SUCCEEDED
+- RETRYING
+- FAILED
+- DEAD_LETTER
+- CANCELLED
+
+Delivery attempt records include execution status, HTTP status code, captured response body, error message, duration and timestamps.
+
+Replay is permitted for eligible FAILED or DEAD_LETTER deliveries.
+
+Only the latest delivery in a replay sequence can be replayed. The endpoint must remain active.
+
+A successful replay request returns HTTP 202 and creates a new delivery.
+
+## Pagination
+
+Paginated list endpoints support page and limit.
+
+Default page: 1.
+
+Default limit: 20.
+
+Maximum limit: 100.
+
+## Outbound Webhook Format
+
+WebhookLab sends an HTTPS POST request with a JSON body.
+
+Example:
+
+```json
+{
+  "id": "<event_id>",
+  "type": "order.created",
+  "createdAt": "<timestamp>",
+  "data": {
+    "orderId": "1001"
+  }
+}
+```
+
+Webhook headers include:
+
+| Header | Purpose |
+|---|---|
+| X-Webhook-Id | Event identifier |
+| X-Webhook-Delivery-Id | Delivery identifier |
+| X-Webhook-Attempt | Attempt number |
+| X-Webhook-Replay-Number | Replay sequence number |
+| X-Webhook-Timestamp | Signature timestamp |
+| X-Webhook-Signature | HMAC-SHA256 signature |
+
+The signature is calculated over:
+
+```text
+timestamp + "." + raw_request_body
+```
+
+The signature header uses the format:
+
+```text
+v1=<hex_encoded_hmac>
+```
+
+Receivers should validate the signature using their signing secret, compare signatures in constant time, reject stale timestamps and handle duplicate deliveries safely.
+
+## Health Endpoints
+
+These routes are outside the /api/v1 prefix.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /health/live | Process liveness |
+| GET | /health/ready | PostgreSQL and Redis readiness |
+
+Readiness returns HTTP 503 when required infrastructure is unavailable.
+
+## Browser Integration
+
+Default allowed development origins:
+
+- http://localhost:5173
+- http://127.0.0.1:5173
+
+CORS supports Authorization, Content-Type, X-API-Key and Idempotency-Key headers.
+
+Cookie credentials are disabled.
+
+X-Request-ID is exposed for client-side request tracing.
+
+Configure CORS_ALLOWED_ORIGINS explicitly for deployment.
+
+CORS does not replace authentication or authorization.
