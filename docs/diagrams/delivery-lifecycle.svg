@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1060" viewBox="0 0 1640 1060" role="img" aria-label="WebhookLab | Delivery lifecycle">
+<title>WebhookLab | Delivery lifecycle</title><desc>State transitions of a logical delivery record • attempts and queue dispatches are tracked separately.</desc>
+<defs>
+<marker id="arrow-line" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#73879D"/></marker>
+<marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#2164A6"/></marker>
+<marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#087F83"/></marker>
+<marker id="arrow-violet" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#7355B3"/></marker>
+<marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B8621C"/></marker>
+<marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#227B4B"/></marker>
+<marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B3444E"/></marker>
+<marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#607388"/></marker>
+</defs>
+<rect x="0" y="0" width="1640" height="1060" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
+<text x="55" y="54" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" font-weight="750" text-anchor="start" fill="#172B45">WebhookLab | Delivery lifecycle</text>
+<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">State transitions of a logical delivery record • attempts and queue dispatches are tracked separately.</text>
+<polyline points="55,110 1585,110" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
+<rect x="65" y="260" width="330" height="142" rx="14" fill="#FFFFFF" stroke="#607388" stroke-width="2"/>
+<rect x="66" y="261" width="328" height="48" rx="12" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
+<text x="83" y="292" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#607388">PENDING</text>
+<text x="83" y="337" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">New delivery + initial outbox</text>
+<text x="83" y="363" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">attemptCount = 0</text>
+<rect x="525" y="260" width="405" height="188" rx="14" fill="#FFFFFF" stroke="#2164A6" stroke-width="2"/>
+<rect x="526" y="261" width="403" height="48" rx="12" fill="#EAF3FF" stroke="none" stroke-width="1.5"/>
+<text x="543" y="292" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#2164A6">PROCESSING</text>
+<text x="543" y="337" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Current dispatch and due time checked</text>
+<text x="543" y="363" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">60 s lease; attemptCount increments</text>
+<text x="543" y="389" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Create attempt with status STARTED</text>
+<rect x="525" y="665" width="405" height="169" rx="14" fill="#FFFFFF" stroke="#B8621C" stroke-width="2"/>
+<rect x="526" y="666" width="403" height="48" rx="12" fill="#FFF3E5" stroke="none" stroke-width="1.5"/>
+<text x="543" y="697" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#B8621C">RETRYING</text>
+<text x="543" y="742" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">New outbox with next dispatch</text>
+<text x="543" y="768" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">nextAttemptAt = backoff + jitter</text>
+<text x="543" y="794" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Resume only when due</text>
+<rect x="1115" y="150" width="460" height="135" rx="14" fill="#FFFFFF" stroke="#227B4B" stroke-width="2"/>
+<rect x="1116" y="151" width="458" height="48" rx="12" fill="#E7F6EC" stroke="none" stroke-width="1.5"/>
+<text x="1133" y="182" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#227B4B">SUCCEEDED</text>
+<text x="1133" y="227" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">HTTP 2xx; attempt SUCCEEDED</text>
+<text x="1133" y="253" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">deliveredAt recorded; lease cleared</text>
+<rect x="1115" y="332" width="460" height="135" rx="14" fill="#FFFFFF" stroke="#B3444E" stroke-width="2"/>
+<rect x="1116" y="333" width="458" height="48" rx="12" fill="#FDEDF0" stroke="none" stroke-width="1.5"/>
+<text x="1133" y="364" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#B3444E">FAILED</text>
+<text x="1133" y="409" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Permanent error / non-retryable HTTP</text>
+<text x="1133" y="435" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Attempt FAILED; no automatic retry</text>
+<rect x="1115" y="514" width="460" height="135" rx="14" fill="#FFFFFF" stroke="#B3444E" stroke-width="2"/>
+<rect x="1116" y="515" width="458" height="48" rx="12" fill="#FDEDF0" stroke="none" stroke-width="1.5"/>
+<text x="1133" y="546" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#B3444E">DEAD_LETTER</text>
+<text x="1133" y="591" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Retryable failure at attempt limit</text>
+<text x="1133" y="617" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Or expired lease with no attempts left</text>
+<rect x="1115" y="696" width="460" height="135" rx="14" fill="#FFFFFF" stroke="#607388" stroke-width="2"/>
+<rect x="1116" y="697" width="458" height="48" rx="12" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
+<text x="1133" y="728" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="750" text-anchor="start" fill="#607388">CANCELLED</text>
+<text x="1133" y="773" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Project / endpoint inactive or deleted</text>
+<text x="1133" y="799" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Attempt ABANDONED; no retry</text>
+<polyline points="395,331 525,331" fill="none" stroke="#2164A6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-blue)"/>
+<text x="460" y="318" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#2164A6">claim</text>
+<polyline points="930,300 1005,300 1005,218 1115,218" fill="none" stroke="#227B4B" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-green)"/>
+<text x="1045" y="205" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#227B4B">2xx</text>
+<polyline points="930,339 1040,339 1040,399 1115,399" fill="none" stroke="#B3444E" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-red)"/>
+<text x="1077" y="387" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#B3444E">permanent</text>
+<polyline points="930,380 1015,380 1015,581 1115,581" fill="none" stroke="#B3444E" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-red)"/>
+<text x="1065" y="568" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#B3444E">limit</text>
+<polyline points="930,421 982,421 982,763 1115,763" fill="none" stroke="#607388" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-gray)"/>
+<text x="1045" y="750" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#607388">inactive</text>
+<polyline points="735,448 735,665" fill="none" stroke="#B8621C" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-orange)"/>
+<text x="750" y="495" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#B8621C">Retryable failure</text>
+<text x="750" y="519" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#B8621C">or expired lease</text>
+<text x="750" y="543" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#B8621C">with budget left</text>
+<polyline points="525,750 475,750 475,415 525,415" fill="none" stroke="#2164A6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-blue)"/>
+<text x="489" y="595" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="600" text-anchor="start" fill="#2164A6">Due / claim</text>
+<rect x="65" y="466" width="365" height="169" rx="12" fill="#FFF3E5" stroke="none" stroke-width="1.5"/>
+<text x="83" y="496" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#B8621C">Retry policy</text>
+<text x="83" y="524" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">408, 425, 429, 5xx or transient errors</text>
+<text x="83" y="548" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">5 s base; exponential; ≤ 20% jitter</text>
+<text x="83" y="572" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">300 s cap; default max 5 attempts</text>
+<text x="83" y="596" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Blocked destinations: permanent</text>
+<rect x="65" y="665" width="365" height="169" rx="12" fill="#E7F7F4" stroke="none" stroke-width="1.5"/>
+<text x="83" y="695" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#087F83">Expired lease recovery</text>
+<text x="83" y="723" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Worker recovery every 10 s</text>
+<text x="83" y="747" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Attempt marked ABANDONED</text>
+<text x="83" y="771" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Retry if attempts remain; otherwise</text>
+<text x="83" y="795" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">DEAD_LETTER; old token rejected</text>
+<rect x="65" y="875" width="1510" height="113" rx="12" fill="#F2EDFC" stroke="none" stroke-width="1.5"/>
+<text x="83" y="905" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#7355B3">Manual replay is NOT a state change on the original delivery</text>
+<text x="83" y="933" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Only the latest FAILED / DEAD_LETTER delivery may be replayed (eligible active endpoint/project). A new PENDING delivery is created,</text>
+<text x="83" y="957" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">with the same event and endpoint, replayNumber + 1, attemptCount = 0 and initial outbox dispatch. The original record is preserved.</text>
+<polyline points="55,1008 1585,1008" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
+<text x="55" y="1036" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">Terminal states: SUCCEEDED, FAILED, DEAD_LETTER, CANCELLED  |  External HTTP requests already sent cannot be undone.</text>
+<text x="1585" y="1036" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1240" viewBox="0 0 1880 1240" role="img" aria-label="WebhookLab | Event-to-webhook sequence">
+<title>WebhookLab | Event-to-webhook sequence</title><desc>Successful delivery path with retry and recovery notes • database writes are durable before queue publication.</desc>
+<defs>
+<marker id="arrow-line" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#73879D"/></marker>
+<marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#2164A6"/></marker>
+<marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#087F83"/></marker>
+<marker id="arrow-violet" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#7355B3"/></marker>
+<marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B8621C"/></marker>
+<marker id="arrow-green" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#227B4B"/></marker>
+<marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B3444E"/></marker>
+<marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#607388"/></marker>
+</defs>
+<rect x="0" y="0" width="1880" height="1240" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
+<text x="55" y="54" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" font-weight="750" text-anchor="start" fill="#172B45">WebhookLab | Event-to-webhook sequence</text>
+<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">Successful delivery path with retry and recovery notes • database writes are durable before queue publication.</text>
+<polyline points="55,110 1825,110" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
+<rect x="40" y="140" width="210" height="69" rx="12" fill="#EAF3FF" stroke="#2164A6" stroke-width="1.5"/>
+<text x="145" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#2164A6">Producer</text>
+<text x="145" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">External app</text>
+<polyline points="145,209 145,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="290" y="140" width="210" height="69" rx="12" fill="#EAF3FF" stroke="#2164A6" stroke-width="1.5"/>
+<text x="395" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#2164A6">API</text>
+<text x="395" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">Express</text>
+<polyline points="395,209 395,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="540" y="140" width="210" height="69" rx="12" fill="#E7F7F4" stroke="#087F83" stroke-width="1.5"/>
+<text x="645" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#087F83">PostgreSQL</text>
+<text x="645" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">Source of truth</text>
+<polyline points="645,209 645,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="790" y="140" width="210" height="69" rx="12" fill="#E7F7F4" stroke="#087F83" stroke-width="1.5"/>
+<text x="895" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#087F83">Publisher</text>
+<text x="895" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">Outbox process</text>
+<polyline points="895,209 895,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="1040" y="140" width="210" height="69" rx="12" fill="#F2EDFC" stroke="#7355B3" stroke-width="1.5"/>
+<text x="1145" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#7355B3">Redis</text>
+<text x="1145" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">BullMQ</text>
+<polyline points="1145,209 1145,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="1290" y="140" width="210" height="69" rx="12" fill="#EAF3FF" stroke="#2164A6" stroke-width="1.5"/>
+<text x="1395" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#2164A6">Worker</text>
+<text x="1395" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">Delivery process</text>
+<polyline points="1395,209 1395,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="1540" y="140" width="210" height="69" rx="12" fill="#FFF3E5" stroke="#B8621C" stroke-width="1.5"/>
+<text x="1645" y="168" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#B8621C">Receiver</text>
+<text x="1645" y="192" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#53677E">HTTPS endpoint</text>
+<polyline points="1645,209 1645,940" fill="none" stroke="#73879D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.55" stroke-dasharray="8 6"/>
+<rect x="55" y="219" width="110" height="28" rx="5" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
+<text x="110" y="238" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#53677E">INGEST</text>
+<polyline points="145,276 395,276" fill="none" stroke="#2164A6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-blue)"/>
+<text x="270.0" y="266" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#2164A6">POST /events</text>
+<polyline points="395,326 645,326" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
+<text x="520.0" y="316" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Authorize + transaction</text>
+<rect x="460" y="341" width="370" height="57" rx="7" fill="#E7F7F4" stroke="#087F83" stroke-width="1.5"/>
+<text x="645" y="362" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#087F83">Event + matching deliveries + outbox</text>
+<text x="645" y="382" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#087F83">Commit together; deduplicate by key</text>
+<polyline points="645,430 395,430" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)" stroke-dasharray="8 6"/>
+<text x="520.0" y="420" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Committed event</text>
+<polyline points="395,477 145,477" fill="none" stroke="#2164A6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-blue)" stroke-dasharray="8 6"/>
+<text x="270.0" y="467" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#2164A6">202 Accepted</text>
+<rect x="55" y="494" width="110" height="28" rx="5" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
+<text x="110" y="513" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#53677E">DISPATCH</text>
+<polyline points="895,550 645,550" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
+<text x="770.0" y="540" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Claim due outbox + lease</text>
+<polyline points="895,594 1145,594" fill="none" stroke="#7355B3" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-violet)"/>
+<text x="1020.0" y="584" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#7355B3">Add job (deliveryId + dispatch #)</text>
+<polyline points="895,638 645,638" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
+<text x="770.0" y="628" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Mark PUBLISHED if lease owned</text>
+<rect x="55" y="651" width="110" height="28" rx="5" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
+<text x="110" y="670" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#53677E">DELIVER</text>
+<polyline points="1145,703 1395,703" fill="none" stroke="#7355B3" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-violet)"/>
+<text x="1270.0" y="693" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#7355B3">Deliver queued job</text>
+<polyline points="1395,747 645,747" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
+<text x="1020.0" y="737" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Lock delivery; validate latest dispatch; create STARTED attempt</text>
+<polyline points="645,790 1395,790" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)" stroke-dasharray="8 6"/>
+<text x="1020.0" y="780" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Claimed lease + event / endpoint context</text>
+<polyline points="1395,834 1645,834" fill="none" stroke="#B8621C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-orange)"/>
+<text x="1520.0" y="824" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#B8621C">Signed HTTPS POST</text>
+<polyline points="1645,878 1395,878" fill="none" stroke="#B8621C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-orange)" stroke-dasharray="8 6"/>
+<text x="1520.0" y="868" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#B8621C">HTTP 200 OK</text>
+<polyline points="1395,922 645,922" fill="none" stroke="#087F83" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
+<text x="1020.0" y="912" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#087F83">Complete transaction: attempt + delivery SUCCEEDED</text>
+<rect x="55" y="960" width="560" height="168" rx="12" fill="#FFF3E5" stroke="none" stroke-width="1.5"/>
+<text x="73" y="990" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#B8621C">If delivery fails</text>
+<text x="73" y="1018" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Retryable and budget remains → RETRYING + new outbox.</text>
+<text x="73" y="1042" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Permanent error → FAILED; exhausted → DEAD_LETTER.</text>
+<text x="73" y="1066" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Inactive/deleted destination or project → CANCELLED.</text>
+<text x="73" y="1090" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Completion requires current token and unexpired lease.</text>
+<rect x="645" y="960" width="560" height="168" rx="12" fill="#F2EDFC" stroke="none" stroke-width="1.5"/>
+<text x="663" y="990" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#7355B3">If a process or Redis fails</text>
+<text x="663" y="1018" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Publisher reclaims expired outbox lease; same job ID.</text>
+<text x="663" y="1042" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Worker recovers expired lease and abandons attempt.</text>
+<text x="663" y="1066" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Queue loss: reconciliation creates a fresh dispatch</text>
+<text x="663" y="1090" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">without consuming a delivery attempt.</text>
+<rect x="1235" y="960" width="590" height="168" rx="12" fill="#E7F7F4" stroke="none" stroke-width="1.5"/>
+<text x="1253" y="990" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#087F83">Delivery guarantees</text>
+<text x="1253" y="1018" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Database is authoritative; jobs may be duplicated or lost.</text>
+<text x="1253" y="1042" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Stale dispatches cannot claim a delivery; stale tokens fail.</text>
+<text x="1253" y="1066" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Ambiguous HTTP outcomes may still cause duplicate sends.</text>
+<text x="1253" y="1090" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Receivers should deduplicate relevant webhook identifiers.</text>
+<polyline points="55,1188 1825,1188" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
+<text x="55" y="1216" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">API base path: /api/v1  |  Publisher marking and worker job consumption may race; the worker validates the latest dispatch.</text>
+<text x="1825" y="1216" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+</svg>
