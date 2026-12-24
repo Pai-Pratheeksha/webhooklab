@@ -96,6 +96,13 @@ const envSchema = z.object({
     .max(3600)
     .default(900),
 
+  AUTH_SESSION_EXPIRES_IN_SECONDS: z.coerce
+  .number()
+  .int()
+  .min(3600)
+  .max(604800)
+  .default(86400),
+
   WEBHOOK_ENCRYPTION_KEY: z.string().regex(
     /^[a-fA-F0-9]{64}$/,
     "WEBHOOK_ENCRYPTION_KEY must contain 64 hexadecimal characters"

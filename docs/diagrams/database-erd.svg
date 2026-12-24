@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2355" height="1375" viewBox="0 0 2355 1375" role="img" aria-label="WebhookLab | PostgreSQL entity–relationship diagram">
-<title>WebhookLab | PostgreSQL entity–relationship diagram</title><desc>Eight physical tables • all scalar columns shown • composite project-scoped foreign keys prevent cross-project deliveries.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="2355" height="1735" viewBox="0 0 2355 1735" role="img" aria-label="WebhookLab | PostgreSQL entity–relationship diagram">
+<title>WebhookLab | PostgreSQL entity–relationship diagram</title><desc>Nine physical tables • all scalar columns shown • composite project-scoped foreign keys prevent cross-project deliveries.</desc>
 <defs>
 <marker id="arrow-line" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#73879D"/></marker>
 <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#2164A6"/></marker>
@@ -10,9 +10,9 @@
 <marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B3444E"/></marker>
 <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#607388"/></marker>
 </defs>
-<rect x="0" y="0" width="2355" height="1375" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="2355" height="1735" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
 <text x="55" y="54" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" font-weight="750" text-anchor="start" fill="#172B45">WebhookLab | PostgreSQL entity–relationship diagram</text>
-<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">Eight physical tables • all scalar columns shown • composite project-scoped foreign keys prevent cross-project deliveries.</text>
+<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">Nine physical tables • all scalar columns shown • composite project-scoped foreign keys prevent cross-project deliveries.</text>
 <polyline points="55,110 2300,110" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
 <polyline points="400,250 465,250" fill="none" stroke="#73879D" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
 <text x="416" y="239" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#73879D">1</text>
@@ -289,6 +289,7 @@
 <polyline points="1920,1068 2290,1068" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
 <text x="1924" y="1089" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#7355B3">COMPOSITE KEY / UNIQUE</text>
 <text x="1924" y="1111" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172B45">UQ (deliveryId, dispatchNumber)</text>
+<g transform="translate(0 360)">
 <rect x="65" y="525" width="780" height="173" rx="12" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
 <text x="83" y="555" font-family="Inter, DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#607388">Reading the ERD</text>
 <text x="83" y="583" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">PK = primary key; FK = foreign key; UQ = unique constraint; ? = nullable.</text>
@@ -308,7 +309,43 @@
 <text x="83" y="1041" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">AttemptStatus: STARTED, SUCCEEDED, FAILED, ABANDONED</text>
 <text x="83" y="1065" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">OutboxStatus: PENDING, PROCESSING, PUBLISHED</text>
 <text x="83" y="1089" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Default maximum delivery attempts: 5. Replay and attempt counts start at 0.</text>
-<polyline points="55,1323 2300,1323" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
-<text x="55" y="1351" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">Schema: backend/prisma/schema.prisma  |  Physical column types shown; Prisma relation-only fields are not physical columns.</text>
-<text x="2300" y="1351" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+</g>
+<polyline points="55,1683 2300,1683" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
+<text x="55" y="1711" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">Schema: backend/prisma/schema.prisma  |  Physical column types shown; Prisma relation-only fields are not physical columns.</text>
+<text x="2300" y="1711" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+
+<polyline points="230,410 230,490" fill="none" stroke="#73879D" stroke-width="2.2"/>
+<text x="246" y="432" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#73879D">1</text>
+<text x="246" y="480" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#73879D">0..*</text>
+<rect x="65" y="490" width="440" height="291" rx="10" fill="#FFFFFF" stroke="#2164A6" stroke-width="1.5"/>
+<rect x="66" y="491" width="438" height="54" rx="8" fill="#EAF3FF"/>
+<text x="80" y="522" font-family="Inter, DejaVu Sans, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#2164A6">auth_sessions</text>
+<text x="78" y="565" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6">PK</text>
+<text x="140" y="565" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">id</text>
+<text x="493" y="565" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">uuid</text>
+<rect x="67" y="573" width="436" height="28" fill="#F4F7FA"/>
+<text x="78" y="593" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6">FK</text>
+<text x="140" y="593" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">userId</text>
+<text x="493" y="593" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">uuid</text>
+<text x="78" y="621" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6">UQ</text>
+<text x="140" y="621" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">refreshTokenHash</text>
+<text x="493" y="621" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">varchar(64)</text>
+<rect x="67" y="629" width="436" height="28" fill="#F4F7FA"/>
+<text x="78" y="649" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6"></text>
+<text x="140" y="649" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">expiresAt</text>
+<text x="493" y="649" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">timestamptz(3)</text>
+<text x="78" y="677" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6"></text>
+<text x="140" y="677" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">revokedAt</text>
+<text x="493" y="677" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">timestamptz(3)?</text>
+<rect x="67" y="685" width="436" height="28" fill="#F4F7FA"/>
+<text x="78" y="705" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6"></text>
+<text x="140" y="705" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">lastUsedAt</text>
+<text x="493" y="705" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">timestamptz(3)</text>
+<text x="78" y="733" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6"></text>
+<text x="140" y="733" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">createdAt</text>
+<text x="493" y="733" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">timestamptz(3)</text>
+<rect x="67" y="741" width="436" height="28" fill="#F4F7FA"/>
+<text x="78" y="761" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="750" text-anchor="start" fill="#2164A6"></text>
+<text x="140" y="761" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="600" text-anchor="start" fill="#172B45">updatedAt</text>
+<text x="493" y="761" font-family="DejaVu Sans Mono, monospace" font-size="14" font-weight="400" text-anchor="end" fill="#53677E">timestamptz(3)</text>
 </svg>

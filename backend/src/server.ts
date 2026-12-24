@@ -8,6 +8,14 @@ import { db } from "./config/database.js";
 import { redis } from "./config/redis.js";
 import { prisma } from "./config/prisma.js";
 
+import {
+  startAuthSessionCleanup,
+} from "./modules/auth/auth-session-cleanup.service.js";
+
+let stopAuthSessionCleanup:
+  | (() => Promise<void>)
+  | undefined;
+
 const server = app.listen(
   env.PORT,
   env.HOST,
@@ -19,6 +27,9 @@ const server = app.listen(
       },
       "WebhookLab API started"
     );
+
+    stopAuthSessionCleanup =
+      startAuthSessionCleanup();
   }
 );
 
@@ -70,15 +81,19 @@ async function shutdown(
   forceShutdown.unref();
 
   try {
-    await new Promise<void>((resolve, reject) => {
-      server.close((error) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve();
-        }
-      });
-    });
+    await Promise.all([
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve();
+          }
+        });
+      }),
+
+      stopAuthSessionCleanup?.(),
+    ]);
 
     redis.disconnect();
 

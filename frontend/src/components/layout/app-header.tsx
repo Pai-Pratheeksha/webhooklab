@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import { ChevronRight, Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+
 import {
   Sheet,
   SheetContent,
@@ -14,6 +14,7 @@ import {
 
 import { AppSidebar } from "./app-sidebar";
 import { ThemeToggle } from "./theme-toggle";
+import { UserMenu } from "./user-menu";
 
 const pageTitles: Record<string, string> = {
   "/": "Overview",
@@ -26,9 +27,12 @@ const pageTitles: Record<string, string> = {
 
 export function AppHeader() {
   const { pathname } = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const pageTitle = pageTitles[pathname] ?? "Workspace";
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
+
+  const pageTitle =
+    pageTitles[pathname] ?? "Workspace";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur md:px-6">
@@ -77,7 +81,13 @@ export function AppHeader() {
         </span>
       </div>
 
-      <ThemeToggle />
+      <div className="flex shrink-0 items-center gap-2">
+        <ThemeToggle />
+
+        <div className="mx-1 h-6 w-px bg-border" />
+
+        <UserMenu />
+      </div>
     </header>
   );
 }

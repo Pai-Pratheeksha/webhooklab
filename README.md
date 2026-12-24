@@ -1,3 +1,4 @@
+
 # WebhookLab
 
 A reliable webhook delivery and event processing platform built around asynchronous processing, fault tolerance, security, and delivery observability.
@@ -6,8 +7,10 @@ WebhookLab enables developers to publish events, configure webhook endpoints, mo
 
 ## Features
 
-- User authentication and project management
-- Project-scoped API keys
+- Secure authentication with persistent sessions
+- Automatic token renewal and cross-tab session synchronization
+- Responsive developer dashboard with light and dark themes
+- Project management and project-scoped API keys
 - Webhook endpoint management and event subscriptions
 - Idempotent event ingestion
 - Transactional outbox and asynchronous delivery
@@ -24,6 +27,10 @@ WebhookLab enables developers to publish events, configure webhook endpoints, mo
 
 | Layer | Technology |
 |---|---|
+| Frontend | React, TypeScript, Vite |
+| UI | Tailwind CSS, shadcn/ui, Lucide |
+| Client State | TanStack Query, React Context |
+| HTTP Client | Axios |
 | Backend | Node.js, TypeScript, Express.js |
 | Database | PostgreSQL, Prisma ORM |
 | Queue | Redis, BullMQ |
@@ -32,14 +39,13 @@ WebhookLab enables developers to publish events, configure webhook endpoints, mo
 | Validation | Zod |
 | Logging | Pino |
 | Testing | Vitest, Supertest |
-| Frontend (planned) | React, Vite, TypeScript |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Client[External Application] --> API[REST API]
-    Dashboard[Developer Dashboard - Planned] --> API
+    Dashboard[Developer Dashboard] --> API
     API --> DB[(PostgreSQL)]
     DB --> Publisher[Outbox Publisher]
     Publisher --> Queue[(Redis / BullMQ)]
@@ -48,7 +54,7 @@ flowchart LR
     Worker --> DB
 ```
 
-PostgreSQL is the authoritative source of delivery state. Redis provides asynchronous job execution, while the transactional outbox and reconciliation mechanisms support recovery from queue failures.
+PostgreSQL is the authoritative source of application and delivery state. Redis provides asynchronous job execution, while the transactional outbox and reconciliation mechanisms support recovery from queue failures.
 
 ## Local Development
 
@@ -58,17 +64,17 @@ PostgreSQL is the authoritative source of delivery state. Redis provides asynchr
 - Docker and Docker Compose
 - Git
 
-### Quick Start
+### Infrastructure
 
-1. Configure the root `.env` using `.env.example`.
-2. Start PostgreSQL and Redis.
+Configure the root `.env` using `.env.example`.
 
 ```bash
 docker compose up -d
 ```
 
-3. Configure `backend/.env` using `backend/.env.example`.
-4. Install dependencies and prepare the database.
+### Backend
+
+Configure `backend/.env` using `backend/.env.example`.
 
 ```bash
 cd backend
@@ -78,7 +84,7 @@ npm run db:deploy
 npm run build
 ```
 
-5. Start the following processes in separate terminals from `backend/`.
+Start each process in a separate terminal from `backend/`.
 
 ```bash
 npm start
@@ -94,24 +100,61 @@ npm run start:worker
 
 API base URL: `http://127.0.0.1:4000/api/v1`
 
+### Frontend
+
+From the repository root:
+
+```bash
+cd frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+Dashboard: `http://127.0.0.1:5173`
+
+Use the same hostname for both the frontend and backend during local development.
+
+## Authentication
+
+- Short-lived JWT access tokens
+- Rotating refresh tokens stored in HttpOnly cookies
+- Persistent sessions with a default 24-hour absolute lifetime
+- Automatic background token renewal
+- Server-side session revocation
+- Cross-tab authentication synchronization
+- Periodic expired-session cleanup
+
+## Validation
+
+- 107 automated backend tests passed across 10 test files
+- Backend and frontend production builds passed
+- Frontend ESLint validation passed
+- Browser session persistence and concurrency checks passed
+
 ## Documentation
 
 - [System Architecture](docs/architecture.md)
 - [API Reference](docs/api-reference.md)
 - [Backend Setup](docs/backend-setup.md)
 - [Backend Validation](docs/backend-validation.md)
+- [Frontend Setup](frontend/README.md)
 
 ## Project Status
 
 - [x] Backend infrastructure
-- [x] Authentication and project management
+- [x] Authentication and project management APIs
 - [x] Event ingestion and asynchronous delivery
 - [x] Retry, dead-letter and replay mechanisms
 - [x] Delivery monitoring APIs
 - [x] Reliability and security hardening
 - [x] Local backend validation
-- [ ] Developer dashboard
-- [ ] Frontend integration
+- [x] Developer dashboard foundation
+- [x] Frontend authentication integration
+- [ ] Project management UI
+- [ ] Endpoint management UI
+- [ ] API key management and event publishing UI
+- [ ] Event and delivery monitoring UI
 - [ ] Production deployment
 
-The backend has passed 89 automated regression tests and local end-to-end validation. Production deployment and frontend development are upcoming milestones.
+The backend and frontend authentication foundation are implemented and locally validated. Dashboard feature integration is in progress.

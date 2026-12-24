@@ -1,6 +1,6 @@
 # Backend Validation
 
-Validation date: December 23, 2026
+Last regression validation: December 24, 2026
 
 ## Automated Regression Tests
 
@@ -12,13 +12,15 @@ Validation date: December 23, 2026
 | Endpoint management | 23 |
 | Queue-loss reconciliation | 3 |
 | Lease recovery | 6 |
-| CORS configuration | 4 |
+| CORS configuration | 6 |
+| Authentication API | 10 |
+| Authentication session lifecycle | 6 |
 | Retry delay | 7 |
-| Total | 89 |
+| Total | 107 |
 
-All 8 test files passed.
+All 10 test files passed.
 
-Final regression execution time: 46.69 seconds.
+Final regression execution time: 35.22 seconds.
 
 ## Build and Dependency Validation
 
@@ -28,8 +30,8 @@ Final regression execution time: 46.69 seconds.
 | Test TypeScript validation | Passed |
 | Backend compilation | Passed |
 | Prisma schema validation | Passed |
-| npm audit | 0 reported vulnerabilities |
-| npm audit --omit=dev | 0 reported vulnerabilities |
+| npm audit (Day 14) | 0 reported vulnerabilities |
+| npm audit --omit=dev (Day 14) | 0 reported vulnerabilities |
 | Git diff whitespace validation | Passed |
 
 Dependency audit results represent the validation date and do not guarantee the absence of undiscovered vulnerabilities.
@@ -56,6 +58,27 @@ Dependency audit results represent the validation date and do not guarantee the 
 | Concurrent event ingestion | Passed |
 | CORS preflight | Passed |
 | Graceful process shutdown | Passed |
+
+## Day 16 Authentication Validation
+
+| Check | Result |
+|---|---|
+| Registration and login | Passed |
+| Protected dashboard routes | Passed |
+| Browser session persistence | 7/7 passed |
+| Browser concurrency checks | 7/7 passed |
+| Automatic background token renewal | Passed |
+| Cross-tab login and logout | Passed |
+| Expired access token rejection | Passed |
+| Logout with rotated refresh token | Passed |
+| Session isolation during logout | Passed |
+| Cookie-only logout | Passed |
+| Authentication response cache protection | Passed |
+| Expired-session cleanup | Passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+
+The frontend production build completed with a non-blocking JavaScript chunk-size warning. Bundle optimization is deferred to the frontend polish phase.
 
 ## Day 14 Delivery Results
 
@@ -122,7 +145,11 @@ The temporary endpoint was deactivated, the HTTPS tunnel was closed and the test
 ## Known Limitations
 
 - Delivery is at-least-once, not exactly-once.
-- Authentication uses expiring access tokens without refresh tokens or immediate JWT revocation.
+- Authentication uses rotating refresh tokens and server-side session revocation.
+- Arbitrary concurrent authentication request ordering is not exhaustively tested.
+- Cross-tab locking falls back to per-tab serialization without Web Locks support.
+- Refresh token reuse detection beyond rejection of rotated tokens is not implemented.
+- Production HTTPS cookie behavior remains to be validated.
 - Authentication rate limiting uses process-local memory.
 - Signing secret encryption currently uses a single configured encryption key.
 - Automated encryption key rotation is not implemented.
@@ -139,6 +166,6 @@ The temporary endpoint was deactivated, the HTTPS tunnel was closed and the test
 
 The planned backend features have been implemented and passed local functional, reliability, security and regression validation.
 
-The backend is ready for frontend integration.
+The backend and frontend authentication foundation have passed local validation.
 
-Production deployment, browser-based integration and production workload validation remain separate upcoming milestones.
+Dashboard feature integration, production deployment and production workload validation remain upcoming milestones.

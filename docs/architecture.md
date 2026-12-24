@@ -10,6 +10,7 @@ This allows the API to accept events without waiting for external webhook endpoi
 
 | Component | Responsibility |
 |---|---|
+| Developer Dashboard | Browser-based authentication and management interface |
 | REST API | Authentication, configuration, ingestion and monitoring |
 | PostgreSQL | Authoritative application and delivery state |
 | Outbox Publisher | Publishes committed delivery jobs to Redis |
@@ -48,6 +49,7 @@ sequenceDiagram
 | Entity | Purpose |
 |---|---|
 | User | Account and authentication information |
+| AuthSession | Persistent sessions, refresh token hashes and revocation |
 | Project | Ownership and resource isolation |
 | ApiKey | Project-scoped ingestion credentials |
 | Endpoint | Webhook destination and subscriptions |
@@ -129,7 +131,12 @@ Exactly-once execution is not guaranteed. Receivers should implement idempotent 
 
 ## Security
 
-- JWT-based dashboard authentication
+- Short-lived JWT access tokens
+- Persistent database-backed authentication sessions
+- Rotating refresh tokens stored as SHA-256 hashes
+- HttpOnly refresh cookies with SameSite=Strict
+- CSRF protection for cookie-based authentication requests
+- Server-side session revocation
 - Argon2id password hashing
 - Hashed project API keys
 - AES-256-GCM encrypted signing secrets
@@ -143,10 +150,45 @@ Exactly-once execution is not guaranteed. Receivers should implement idempotent 
 - Explicit CORS origin allowlist
 - Request and response size limits
 
+## Authentication Architecture
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as REST API
+    participant D as PostgreSQL
+
+    B->>A: Login credentials
+    A->>D: Validate user and create session
+    D-->>A: Session created
+    A-->>B: Access token and HttpOnly refresh cookie
+    B->>A: Authenticated API request
+    A->>D: Verify session remains active
+    A-->>B: Protected resource
+    B->>A: Refresh session
+    A->>D: Rotate refresh token hash
+    A-->>B: New access token and refresh cookie
+    B->>A: Logout
+    A->>D: Revoke session
+    A-->>B: Clear refresh cookie
+```
+
+Access tokens are stored in browser memory rather than persistent browser storage. Refresh tokens are stored in HttpOnly cookies, with only their hashes retained in PostgreSQL.
+
+Sessions expire after 24 hours by default. Refresh token rotation does not extend the absolute session lifetime.
+
+The frontend coordinates authentication operations using Web Locks where supported. BroadcastChannel and storage events synchronize authentication changes between tabs.
+
+The API performs session cleanup at startup and periodically thereafter. Expired or revoked sessions are eligible for deletion after seven days.
+
 ## Operational Defaults
 
 | Setting | Default |
 |---|---|
+| Access token lifetime | 900 seconds |
+| Authentication session lifetime | 86400 seconds |
+| Session cleanup interval | 60 minutes |
+| Invalidated session retention | 7 days |
 | Worker concurrency | 5 |
 | Outbox publishing concurrency | 5 |
 | Outbox batch size | 25 |
