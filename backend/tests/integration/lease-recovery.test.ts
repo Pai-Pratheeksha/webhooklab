@@ -94,6 +94,9 @@ describe("Lease recovery", () => {
     }
 
     if (userId) {
+      await prisma.authSession.deleteMany({
+        where: { userId: userId },
+      });
       await prisma.user.deleteMany({
         where: { id: userId },
       });

@@ -24,6 +24,8 @@ import {
   errorHandler,
 } from "./middleware/error.middleware.js";
 
+import cookieParser from "cookie-parser";
+
 import { AppError } from "./utils/app-error.js";
 
 const app = express();
@@ -92,13 +94,14 @@ app.use(
       "Content-Type",
       "X-API-Key",
       "Idempotency-Key",
+      "X-CSRF-Protection",
     ],
 
     exposedHeaders: [
       "X-Request-ID",
     ],
 
-    credentials: false,
+    credentials: true,
 
     maxAge: 600,
 
@@ -165,6 +168,8 @@ app.use((_req, _res, next) => {
 });
 
 app.use(express.json({ limit: "256kb" }));
+
+app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/projects", projectRoutes);

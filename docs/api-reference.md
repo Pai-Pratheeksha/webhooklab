@@ -55,6 +55,8 @@ Successful deletion and revocation operations return HTTP 204 without a response
 |---|---|---|
 | POST | /auth/register | Register account |
 | POST | /auth/login | Authenticate account |
+| POST | /auth/refresh | Rotate refresh token and renew access token |
+| POST | /auth/logout | Revoke authentication session |
 | GET | /auth/me | Get authenticated user |
 
 Registration:
@@ -76,9 +78,83 @@ Login:
 }
 ```
 
-Registration and login return user information and an accessToken.
+Registration, login and refresh return:
 
-The default access token lifetime is 900 seconds.
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "<user_id>",
+      "name": "Developer",
+      "email": "developer@example.com",
+      "createdAt": "<timestamp>"
+    },
+    "accessToken": "<jwt>"
+  }
+}
+```
+
+Registration returns HTTP 201. Login and refresh return HTTP 200.
+
+The refresh token is returned through the `webhooklab_refresh` HttpOnly cookie, not the JSON response.
+
+### Session Configuration
+
+| Setting | Default |
+|---|---|
+| Access token lifetime | 900 seconds |
+| Absolute session lifetime | 86400 seconds |
+| Cookie path | /api/v1/auth |
+| HttpOnly | Enabled |
+| SameSite | Strict |
+| Secure | Enabled in production |
+
+### CSRF Protection
+
+All POST authentication routes require:
+
+```http
+X-CSRF-Protection: 1
+```
+
+Browser requests must include credentials and originate from an allowed frontend origin.
+
+### Refresh
+
+POST /auth/refresh
+
+Uses the refresh cookie to issue a new access token and rotate the refresh token. No request body is required.
+
+Refresh does not extend the absolute session expiration.
+
+Invalid, expired, revoked or previously rotated refresh tokens return HTTP 401.
+
+### Logout
+
+POST /auth/logout
+
+Revokes the intended session using a signed bearer token or the refresh cookie. Returns HTTP 204.
+
+Expired signed access tokens may identify sessions for revocation but cannot authenticate protected API requests.
+
+When a bearer token identifies a different session from the current refresh cookie, the bearer session is revoked without intentionally clearing the other session's cookie.
+
+### Authentication Errors
+
+| Code | Meaning |
+|---|---|
+| AUTH_REQUIRED | Missing authentication |
+| INVALID_AUTH_HEADER | Malformed authorization header |
+| INVALID_TOKEN | Invalid access token |
+| TOKEN_EXPIRED | Expired access token |
+| INVALID_SESSION | Invalid, expired or revoked session |
+| INVALID_CREDENTIALS | Incorrect login credentials |
+| EMAIL_ALREADY_EXISTS | Email already registered |
+| CSRF_VALIDATION_FAILED | Missing or invalid CSRF header |
+| INVALID_ORIGIN | Disallowed request origin |
+
+Successful authentication responses use Cache-Control: no-store.
 
 ## Project APIs
 
@@ -337,9 +413,9 @@ Default allowed development origins:
 - http://localhost:5173
 - http://127.0.0.1:5173
 
-CORS supports Authorization, Content-Type, X-API-Key and Idempotency-Key headers.
+CORS supports Authorization, Content-Type, X-API-Key, Idempotency-Key and X-CSRF-Protection headers.
 
-Cookie credentials are disabled.
+Cookie credentials are enabled for explicitly allowed origins.
 
 X-Request-ID is exposed for client-side request tracing.
 

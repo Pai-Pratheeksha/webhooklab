@@ -138,6 +138,13 @@ describe("Monitoring APIs", () => {
       });
     }
 
+    await prisma.authSession.deleteMany({
+      where: {
+        userId: {
+          in: [userId, otherUserId].filter(Boolean),
+        },
+      },
+    });
     await prisma.user.deleteMany({
       where: {
         id: {

@@ -382,6 +382,9 @@ async function run() {
         where: { id: { in: projectIds } },
       });
 
+      await prisma.authSession.deleteMany({
+        where: { userId: { in: userIds } },
+      });
       await prisma.user.deleteMany({
         where: { id: { in: userIds } },
       });

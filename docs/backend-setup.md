@@ -77,6 +77,7 @@ Never commit environment files or expose generated credentials.
 | REDIS_URL | Redis connection URL |
 | JWT_SECRET | 128-character hexadecimal JWT secret |
 | JWT_EXPIRES_IN_SECONDS | Access token lifetime |
+| AUTH_SESSION_EXPIRES_IN_SECONDS | Absolute session lifetime; default 86400 |
 | WEBHOOK_ENCRYPTION_KEY | 64-character hexadecimal encryption key |
 
 Preserve the webhook encryption key across restarts. Replacing it without migrating existing encrypted secrets prevents their decryption.
@@ -165,6 +166,7 @@ Create backend/.env.test with:
 - REDIS_URL=redis://127.0.0.1:6379/1
 - A separate JWT_SECRET
 - JWT_EXPIRES_IN_SECONDS=900
+- AUTH_SESSION_EXPIRES_IN_SECONDS=86400
 - A separate WEBHOOK_ENCRYPTION_KEY
 
 Apply migrations to the test database from backend/:
@@ -214,6 +216,18 @@ For end-to-end testing, expose it through a temporary public HTTPS tunnel and re
 The receiver is intended for development testing, not production use.
 
 Deactivate temporary endpoints and close tunnels after testing.
+
+## Authentication Configuration
+
+The default access token lifetime is 15 minutes. The default absolute session lifetime is 24 hours.
+
+Refresh cookies require HTTPS in production.
+
+During local development, use 127.0.0.1 consistently for the frontend and backend.
+
+Configure CORS_ALLOWED_ORIGINS to include the frontend origin.
+
+Session cleanup runs automatically inside the API process. No additional cleanup service is required.
 
 ## 9. Shutdown
 

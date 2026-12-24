@@ -58,6 +58,9 @@ describe("Endpoint Management API", () => {
     }
 
     if (userId) {
+      await prisma.authSession.deleteMany({
+        where: { userId: userId },
+      });
       await prisma.user.deleteMany({
         where: { id: userId },
       });
@@ -74,6 +77,9 @@ describe("Endpoint Management API", () => {
     }
 
     if (otherUserId) {
+    await prisma.authSession.deleteMany({
+        where: { userId: otherUserId },
+    });
     await prisma.user.deleteMany({
         where: { id: otherUserId },
     });

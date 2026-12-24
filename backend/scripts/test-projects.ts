@@ -187,6 +187,11 @@ async function runTests() {
           ownerId: { in: userIds },
         },
       }),
+      prisma.authSession.deleteMany({
+        where: {
+          userId: { in: userIds },
+        },
+      }),
       prisma.user.deleteMany({
         where: {
           id: { in: userIds },

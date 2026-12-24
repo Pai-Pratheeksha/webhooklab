@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1055" viewBox="0 0 1800 1055" role="img" aria-label="WebhookLab | Backend architecture">
-<title>WebhookLab | Backend architecture</title><desc>Implemented backend at the end of Day 14 • PostgreSQL is the source of truth; Redis coordinates asynchronous delivery.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1265" viewBox="0 0 1800 1265" role="img" aria-label="WebhookLab | Backend architecture">
+<title>WebhookLab | Backend architecture</title><desc>Day 16: dashboard authentication and backend • PostgreSQL is the source of truth; Redis coordinates asynchronous delivery.</desc>
 <defs>
 <marker id="arrow-line" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#73879D"/></marker>
 <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#2164A6"/></marker>
@@ -10,9 +10,9 @@
 <marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#B3444E"/></marker>
 <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="#607388"/></marker>
 </defs>
-<rect x="0" y="0" width="1800" height="1055" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1800" height="1265" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.5"/>
 <text x="55" y="54" font-family="Inter, DejaVu Sans, sans-serif" font-size="34" font-weight="750" text-anchor="start" fill="#172B45">WebhookLab | Backend architecture</text>
-<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">Implemented backend at the end of Day 14 • PostgreSQL is the source of truth; Redis coordinates asynchronous delivery.</text>
+<text x="56" y="88" font-family="Inter, DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#53677E">Day 16: dashboard authentication and backend • PostgreSQL is the source of truth; Redis coordinates asynchronous delivery.</text>
 <polyline points="55,110 1745,110" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
 <text x="65" y="148" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">CLIENTS</text>
 <text x="460" y="148" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">HTTP API</text>
@@ -24,27 +24,27 @@
 <rect x="65" y="284" width="300" height="107" rx="15" fill="#FFFFFF" stroke="#607388" stroke-width="1.5"/>
 <rect x="66" y="285" width="298" height="55" rx="13" fill="#EFF3F7" stroke="none" stroke-width="1.5"/>
 <text x="83" y="319" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#607388">Developer dashboard</text>
-<text x="83" y="366" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">Planned frontend • JWT</text>
+<text x="83" y="366" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">React • JWT + HttpOnly cookie</text>
 <rect x="460" y="162" width="630" height="229" rx="15" fill="#FFFFFF" stroke="#2164A6" stroke-width="1.5"/>
 <rect x="461" y="163" width="628" height="55" rx="13" fill="#EAF3FF" stroke="none" stroke-width="1.5"/>
 <text x="478" y="197" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#2164A6">Express API</text>
 <text x="478" y="244" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">Node.js · TypeScript · Prisma + pg</text>
 <text x="478" y="275" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Auth, projects, API keys, endpoints, monitoring &amp; replay</text>
-<text x="478" y="301" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Zod validation, CORS allowlist, request IDs, auth rate limits</text>
+<text x="478" y="301" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Zod, CORS, CSRF, request IDs, auth rate limits</text>
 <text x="478" y="327" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Event ingestion: match active endpoints; return 202</text>
-<text x="478" y="353" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Health probes and graceful shutdown</text>
+<text x="478" y="353" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Session cleanup, health probes, graceful shutdown</text>
 <rect x="1220" y="162" width="515" height="229" rx="15" fill="#FFFFFF" stroke="#087F83" stroke-width="1.5"/>
 <rect x="1221" y="163" width="513" height="55" rx="13" fill="#E7F7F4" stroke="none" stroke-width="1.5"/>
 <text x="1238" y="197" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#087F83">PostgreSQL</text>
 <text x="1238" y="244" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">Persistent records and transactional outbox</text>
-<text x="1238" y="275" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Users, projects, hashed API keys, endpoints</text>
+<text x="1238" y="275" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Users, sessions, projects, API keys, endpoints</text>
 <text x="1238" y="301" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Events + deliveries + outbox created atomically</text>
 <text x="1238" y="327" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Delivery attempts, retries, replay history</text>
 <text x="1238" y="353" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172B45">Row locks, unique constraints, leases</text>
 <polyline points="365,215 460,215" fill="none" stroke="#2164A6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-blue)"/>
 <text x="412" y="204" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#2164A6">POST</text>
-<polyline points="365,338 460,338" fill="none" stroke="#607388" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-gray)" stroke-dasharray="8 6"/>
-<text x="412" y="325" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#607388">JWT</text>
+<polyline points="365,338 460,338" fill="none" stroke="#607388" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-gray)"/>
+<text x="412" y="325" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#607388">Auth</text>
 <polyline points="1090,237 1220,237" fill="none" stroke="#087F83" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity="1" marker-end="url(#arrow-teal)"/>
 <text x="1155" y="224" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#087F83">SQL</text>
 <text x="65" y="442" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#53677E">DELIVERY PIPELINE</text>
@@ -110,7 +110,22 @@
 <text x="1208" y="839" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">TLS verification; no automatic redirects</text>
 <text x="1208" y="863" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">10 s overall request timeout; capture ≤ 8 KiB</text>
 <text x="1208" y="887" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Duplicate sends possible; not exactly-once</text>
-<polyline points="55,1003 1745,1003" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
-<text x="55" y="1031" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">Local infrastructure: PostgreSQL + Redis via Docker Compose  |  API, publisher and worker run as separate processes.</text>
-<text x="1745" y="1031" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+<polyline points="55,1213 1745,1213" fill="none" stroke="#73879D" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.4"/>
+<text x="55" y="1241" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#53677E">Local infrastructure: PostgreSQL + Redis via Docker Compose  |  API, publisher and worker run as separate processes.</text>
+<text x="1745" y="1241" font-family="Inter, DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#53677E">WebhookLab  ·  Backend documentation</text>
+
+<rect x="65" y="965" width="1670" height="215" rx="12" fill="#EAF3FF"/>
+<text x="83" y="995" font-family="Inter, DejaVu Sans, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#2164A6">Dashboard authentication and session lifecycle</text>
+<text x="83" y="1030" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2164A6">Browser</text>
+<text x="83" y="1060" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Access token in memory; 15 min default</text>
+<text x="83" y="1087" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">HttpOnly refresh cookie; automatic renewal</text>
+<text x="83" y="1114" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Cross-tab synchronization and Web Locks</text>
+<text x="645" y="1030" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2164A6">Express API</text>
+<text x="645" y="1060" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Login, registration, refresh and logout</text>
+<text x="645" y="1087" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Validate active session on protected requests</text>
+<text x="645" y="1114" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Rotate refresh token; revoke on logout</text>
+<text x="1208" y="1030" font-family="Inter, DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2164A6">PostgreSQL</text>
+<text x="1208" y="1060" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Store refresh token hashes, not raw tokens</text>
+<text x="1208" y="1087" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">24-hour absolute session lifetime</text>
+<text x="1208" y="1114" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172B45">Hourly cleanup; 7-day invalidated retention</text>
 </svg>

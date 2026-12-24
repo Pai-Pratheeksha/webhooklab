@@ -7,6 +7,7 @@ declare global {
 
       apiKeyId?: string;
       projectId?: string;
+      sessionId?: string;
     }
   }
 }

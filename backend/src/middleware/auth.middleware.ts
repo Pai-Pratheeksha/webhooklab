@@ -1,8 +1,17 @@
 import type { RequestHandler } from "express";
+
 import { verifyAccessToken } from "../utils/jwt.js";
 import { AppError } from "../utils/app-error.js";
 
-export const authenticate: RequestHandler = (req, _res, next) => {
+import {
+  isAuthSessionActive,
+} from "../modules/auth/auth-session.service.js";
+
+export const authenticate: RequestHandler = async (
+  req,
+  _res,
+  next
+) => {
   const authorization = req.headers.authorization;
 
   if (!authorization) {
@@ -24,7 +33,24 @@ export const authenticate: RequestHandler = (req, _res, next) => {
     );
   }
 
-  req.userId = verifyAccessToken(token);
+  const { userId, sessionId } =
+    verifyAccessToken(token);
+
+  const isActive = await isAuthSessionActive(
+    sessionId,
+    userId
+  );
+
+  if (!isActive) {
+    throw new AppError(
+      401,
+      "Invalid or expired authentication session",
+      "INVALID_SESSION"
+    );
+  }
+
+  req.userId = userId;
+  req.sessionId = sessionId;
 
   next();
 };
