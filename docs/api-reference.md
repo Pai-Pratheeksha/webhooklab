@@ -168,6 +168,26 @@ All routes require JWT authentication.
 | PATCH | /projects/:id | Update project |
 | DELETE | /projects/:id | Soft-delete project |
 
+### Project listing and search
+
+`GET /projects` accepts the following query parameters:
+
+| Parameter | Default | Validation |
+| --- | --- | --- |
+| page | 1 | Integer from 1 to 10000 |
+| limit | 10 | Integer from 1 to 100 |
+| search | Optional | Trimmed string, maximum 100 characters |
+
+Example:
+
+`GET /projects?page=1&limit=10&search=commerce`
+
+Search matches project names and descriptions using case-insensitive substring matching.
+
+SQL pattern characters are treated as literal search text. Only non-deleted projects owned by the authenticated user are returned.
+
+Pagination totals reflect the filtered result set. Results are ordered by creation time descending, with project ID as a deterministic tie-breaker.
+
 Example creation body:
 
 ```json
