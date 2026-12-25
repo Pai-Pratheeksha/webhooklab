@@ -151,10 +151,11 @@ Use the same hostname for both the frontend and backend during local development
 - [x] Local backend validation
 - [x] Developer dashboard foundation
 - [x] Frontend authentication integration
-- [ ] Project management UI
+- [x] Project management UI with search and pagination
+- [x] Persistent project selection and project-specific overview
 - [ ] Endpoint management UI
 - [ ] API key management and event publishing UI
 - [ ] Event and delivery monitoring UI
 - [ ] Production deployment
 
-The backend and frontend authentication foundation are implemented and locally validated. Dashboard feature integration is in progress.
+The backend, frontend authentication and project management interfaces are implemented and locally validated. Endpoint, API key, event and delivery interfaces are under development.

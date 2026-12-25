@@ -208,3 +208,17 @@ The system records request IDs, event IDs, delivery IDs, attempt numbers, respon
 Liveness and readiness endpoints support infrastructure monitoring.
 
 See backend-validation.md for validation results and known limitations.
+
+## Frontend Project Workspace
+
+The protected dashboard uses a shared ProjectProvider to expose the active project across feature pages.
+
+Project selection is persisted in localStorage using an account-specific storage key. Only the project ID is stored; authentication credentials are not stored by this provider.
+
+The selected project is retrieved through the authenticated project API. Backend ownership authorization remains the security boundary.
+
+The project switcher displays the ten most recent projects. All projects remain accessible through the searchable, paginated Projects page.
+
+Deleting the active project clears its selection. Projects that become inaccessible are treated as unavailable when their details are fetched again.
+
+TanStack Query manages server-state caching and mutation invalidation. Dashboard monitoring data will be integrated in subsequent development stages.

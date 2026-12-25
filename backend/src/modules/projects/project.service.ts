@@ -1,3 +1,4 @@
+
 import { prisma } from "../../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AppError } from "../../utils/app-error.js";
@@ -34,12 +35,35 @@ export async function listProjects(
   userId: string,
   input: ListProjectsInput
 ) {
-  const { page, limit } = input;
+  const { page, limit, search } = input;
 
-  const where = {
+  const where: Prisma.ProjectWhereInput = {
     ownerId: userId,
     deletedAt: null,
   };
+
+  if (search) {
+    // Treat SQL pattern characters as literal search text.
+    const escapedSearch = search.replace(
+      /[\\%_]/g,
+      "\\$&"
+    );
+
+    where.OR = [
+      {
+        name: {
+          contains: escapedSearch,
+          mode: "insensitive",
+        },
+      },
+      {
+        description: {
+          contains: escapedSearch,
+          mode: "insensitive",
+        },
+      },
+    ];
+  }
 
   const [projects, total] = await prisma.$transaction(
     [

@@ -84,4 +84,18 @@ src/
 
 The dashboard foundation and authentication are complete.
 
-Project management, endpoint configuration, API key management, event history and delivery monitoring interfaces are upcoming features.
+## Project Management
+
+Implemented features:
+
+- Create, list, edit and soft-delete projects.
+- Database-level search by name and description.
+- Debounced search and paginated project listing.
+- Shared project switcher across dashboard pages.
+- Account-specific persistent project selection.
+- Project-specific overview with loading, error and empty states.
+- Responsive layouts with light and dark themes.
+
+Endpoint configuration, API key management, event history and delivery monitoring interfaces are upcoming features.
+
+Dashboard statistics remain placeholders until monitoring integration is completed.

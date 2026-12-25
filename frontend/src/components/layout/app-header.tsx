@@ -12,6 +12,9 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+import { ProjectSwitcher } from
+  "@/features/projects/components/project-switcher";
+
 import { AppSidebar } from "./app-sidebar";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -35,7 +38,7 @@ export function AppHeader() {
     pageTitles[pathname] ?? "Workspace";
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur md:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Sheet
           open={mobileMenuOpen}
@@ -70,21 +73,23 @@ export function AppHeader() {
           </SheetContent>
         </Sheet>
 
-        <span className="hidden text-sm text-muted-foreground sm:inline">
+        <span className="hidden text-sm text-muted-foreground md:inline">
           Workspace
         </span>
 
-        <ChevronRight className="hidden size-4 text-muted-foreground sm:block" />
+        <ChevronRight className="hidden size-4 text-muted-foreground md:block" />
 
         <span className="truncate text-sm font-medium">
           {pageTitle}
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <ThemeToggle />
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <ProjectSwitcher />
 
         <div className="mx-1 h-6 w-px bg-border" />
+
+        <ThemeToggle />
 
         <UserMenu />
       </div>

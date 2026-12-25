@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from "react";
 
 import {
@@ -31,6 +32,12 @@ const OverviewPage = lazy(() =>
   }))
 );
 
+const ProjectsPage = lazy(() =>
+  import("@/pages/projects-page").then((module) => ({
+    default: module.ProjectsPage,
+  }))
+);
+
 const FeaturePage = lazy(() =>
   import("@/pages/feature-page").then((module) => ({
     default: module.FeaturePage,
@@ -61,12 +68,7 @@ export default function App() {
 
             <Route
               path="projects"
-              element={
-                <FeaturePage
-                  title="Projects"
-                  description="Create and manage your webhook projects."
-                />
-              }
+              element={<ProjectsPage />}
             />
 
             <Route
