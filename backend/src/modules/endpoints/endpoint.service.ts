@@ -2,6 +2,8 @@
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/app-error.js";
 
+import type { Prisma } from "../../generated/prisma/client.js";
+
 import {
   generateSigningSecret,
   encryptSecret,
@@ -28,6 +30,70 @@ const endpointSelect = {
   updatedAt: true,
 } as const;
 
+function normalizeEventTypes(
+  eventTypes: string[]
+): string[] {
+  return [...eventTypes].sort();
+}
+
+function haveSameEventTypes(
+  first: string[],
+  second: string[]
+): boolean {
+  if (first.length !== second.length) {
+    return false;
+  }
+
+  const firstSorted = normalizeEventTypes(first);
+  const secondSorted = normalizeEventTypes(second);
+
+  return firstSorted.every(
+    (type, index) => type === secondSorted[index]
+  );
+}
+
+async function ensureUniqueEndpoint(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  url: string,
+  eventTypes: string[],
+  excludedEndpointId?: string
+): Promise<void> {
+  const existingEndpoints = await tx.endpoint.findMany({
+    where: {
+      projectId,
+      url,
+      deletedAt: null,
+      ...(excludedEndpointId
+        ? {
+            id: {
+              not: excludedEndpointId,
+            },
+          }
+        : {}),
+    },
+    select: {
+      eventTypes: true,
+    },
+  });
+
+  const duplicate = existingEndpoints.some(
+    (endpoint) =>
+      haveSameEventTypes(
+        endpoint.eventTypes,
+        eventTypes
+      )
+  );
+
+  if (duplicate) {
+    throw new AppError(
+      409,
+      "An endpoint with the same destination URL and event subscriptions already exists in this project",
+      "DUPLICATE_ENDPOINT"
+    );
+  }
+}
+
 export async function createProjectEndpoint(
   userId: string,
   projectId: string,
@@ -51,15 +117,10 @@ export async function createProjectEndpoint(
     );
   }
 
-  // Validate destination URL
   const validatedUrl = await validateWebhookUrl(input.url);
 
-  // Generate and encrypt signing secret
-  const signingSecret = generateSigningSecret();
-  const encryptedSecret = encryptSecret(signingSecret);
-
   return prisma.$transaction(async (tx) => {
-    // Recheck ownership and lock the project
+    // Serialize endpoint modifications within the project
     const projects = await tx.$queryRaw<{ id: string }[]>`
       SELECT id
       FROM "projects"
@@ -76,6 +137,18 @@ export async function createProjectEndpoint(
         "PROJECT_NOT_FOUND"
       );
     }
+
+    // Reject duplicate endpoint configurations
+    await ensureUniqueEndpoint(
+      tx,
+      projectId,
+      validatedUrl,
+      input.eventTypes
+    );
+
+    // Generate secrets only after duplicate validation
+    const signingSecret = generateSigningSecret();
+    const encryptedSecret = encryptSecret(signingSecret);
 
     const endpoint = await tx.endpoint.create({
       data: {
@@ -95,7 +168,6 @@ export async function createProjectEndpoint(
     };
   });
 }
-
 
 export async function listProjectEndpoints(
   userId: string,
@@ -139,10 +211,33 @@ export async function listProjectEndpoints(
         take: limit,
       });
 
-      const total = await tx.endpoint.count({ where });
+      const statusCounts = await tx.endpoint.groupBy({
+        by: ["isActive"],
+        where,
+        _count: {
+          _all: true,
+        },
+      });
+
+      const active =
+        statusCounts.find(
+          (group) => group.isActive
+        )?._count._all ?? 0;
+
+      const inactive =
+        statusCounts.find(
+          (group) => !group.isActive
+        )?._count._all ?? 0;
+
+      const total = active + inactive;
 
       return {
         endpoints,
+        statistics: {
+          total,
+          active,
+          inactive,
+        },
         pagination: {
           page,
           limit,
@@ -156,7 +251,6 @@ export async function listProjectEndpoints(
     }
   );
 }
-
 
 export async function getProjectEndpoint(
   userId: string,
@@ -186,7 +280,6 @@ export async function getProjectEndpoint(
 
   return endpoint;
 }
-
 
 export async function updateProjectEndpoint(
   userId: string,
@@ -224,42 +317,69 @@ export async function updateProjectEndpoint(
       );
     }
 
-    if (input.url !== undefined) {
-      const existingEndpoint = await tx.endpoint.findFirst({
+    // Read the latest endpoint state after acquiring the lock
+    const existingEndpoint = await tx.endpoint.findFirst({
+      where: {
+        id: endpointId,
+        projectId,
+        deletedAt: null,
+      },
+      select: {
+        url: true,
+        eventTypes: true,
+      },
+    });
+
+    if (!existingEndpoint) {
+      throw new AppError(
+        404,
+        "Endpoint not found",
+        "ENDPOINT_NOT_FOUND"
+      );
+    }
+
+    const nextUrl =
+      validatedUrl ?? existingEndpoint.url;
+
+    const nextEventTypes =
+      input.eventTypes ?? existingEndpoint.eventTypes;
+
+    const urlChanged =
+      nextUrl !== existingEndpoint.url;
+
+    const eventTypesChanged =
+      !haveSameEventTypes(
+        nextEventTypes,
+        existingEndpoint.eventTypes
+      );
+
+    // Preserve destination integrity for delivery history
+    if (urlChanged) {
+      const deliveryCount = await tx.delivery.count({
         where: {
-          id: endpointId,
+          endpointId,
           projectId,
-          deletedAt: null,
-        },
-        select: {
-          url: true,
         },
       });
 
-      if (!existingEndpoint) {
+      if (deliveryCount > 0) {
         throw new AppError(
-          404,
-          "Endpoint not found",
-          "ENDPOINT_NOT_FOUND"
+          409,
+          "Create a new endpoint to change the destination of an endpoint with delivery history",
+          "ENDPOINT_URL_CHANGE_NOT_ALLOWED"
         );
       }
+    }
 
-      if (existingEndpoint.url !== validatedUrl) {
-        const deliveryCount = await tx.delivery.count({
-          where: {
-            endpointId,
-            projectId,
-          },
-        });
-
-        if (deliveryCount > 0) {
-          throw new AppError(
-            409,
-            "Create a new endpoint to change the destination of an endpoint with delivery history",
-            "ENDPOINT_URL_CHANGE_NOT_ALLOWED"
-          );
-        }
-      }
+    // Check uniqueness only when the configuration changes
+    if (urlChanged || eventTypesChanged) {
+      await ensureUniqueEndpoint(
+        tx,
+        projectId,
+        nextUrl,
+        nextEventTypes,
+        endpointId
+      );
     }
 
     const result = await tx.endpoint.updateMany({
@@ -290,7 +410,6 @@ export async function updateProjectEndpoint(
     });
   });
 }
-
 
 export async function deleteProjectEndpoint(
   userId: string,
@@ -336,4 +455,3 @@ export async function deleteProjectEndpoint(
     }
   });
 }
-

@@ -82,9 +82,10 @@ describe("Event Ingestion API", () => {
         .set("Authorization", `Bearer ${token}`)
         .send({
           ...endpoint,
-          url: "https://8.8.8.8/webhook",
+          url: `https://8.8.8.8/webhook/${endpoint.name
+            .toLowerCase()
+            .replace(/\s+/g, "-")}`,
         });
-
       expect(response.status).toBe(201);
     }
   });

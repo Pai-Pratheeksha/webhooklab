@@ -1,6 +1,7 @@
 # Backend Validation
 
-Last regression validation: December 24, 2026
+Last regression validation: December 25, 2026
+
 
 ## Automated Regression Tests
 
@@ -10,17 +11,18 @@ Last regression validation: December 24, 2026
 | Event ingestion | 12 |
 | Delivery and event monitoring | 15 |
 | Endpoint management | 23 |
+| Endpoint configuration | 15 |
 | Queue-loss reconciliation | 3 |
 | Lease recovery | 6 |
 | CORS configuration | 6 |
 | Authentication API | 10 |
 | Authentication session lifecycle | 6 |
 | Retry delay | 7 |
-| Total | 107 |
+| Total | 122 |
 
-All 10 test files passed.
+All 11 test files passed with no failed or skipped tests.
 
-Final regression execution time: 35.22 seconds.
+Final regression execution time: 38.85 seconds.
 
 ## Build and Dependency Validation
 
@@ -166,9 +168,9 @@ The temporary endpoint was deactivated, the HTTPS tunnel was closed and the test
 
 The planned backend features have been implemented and passed local functional, reliability, security and regression validation.
 
-The backend and frontend authentication foundation have passed local validation.
+The frontend authentication, project management and endpoint management interfaces have passed local validation.
 
-Dashboard feature integration, production deployment and production workload validation remain upcoming milestones.
+API key management, event publishing, event and delivery monitoring interfaces, production deployment and production workload validation remain upcoming milestones.
 
 ## Day 17 - Project Management Validation
 
@@ -196,3 +198,52 @@ Known limitations:
 - Dashboard statistics are not connected to monitoring data.
 - Cross-tab project deletion is detected upon project refetch.
 - The frontend bundle-size warning remains non-blocking.
+
+## Day 18 - Endpoint Management Validation
+
+Validation date: December 25, 2026.
+
+| Check | Result |
+| --- | --- |
+| Backend TypeScript validation | Passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+| Endpoint configuration integration tests | 15/15 passed |
+| Event ingestion regression tests | 12/12 passed |
+| Complete backend regression suite | 122/122 passed |
+| Backend test files | 11/11 passed |
+| Initial endpoint creation verification | 10/10 passed |
+| Endpoint management verification | 15/15 passed |
+| Final browser verification | 11/11 passed |
+
+The complete backend regression suite completed in 38.85 seconds. The final frontend production build completed in 5.26 seconds.
+
+### Functional Validation
+
+- Endpoint creation, editing, activation, deactivation and deletion verified.
+- One-time signing-secret disclosure and acknowledgment verified.
+- Event subscription management and input validation verified.
+- Duplicate endpoint configuration prevention verified.
+- Concurrent duplicate creation protection verified.
+- Identical configurations across different projects verified.
+- Endpoint re-registration after soft deletion verified.
+- Project-wide endpoint statistics and pagination verified.
+- Automatic page adjustment after endpoint deletion verified.
+- Project isolation and active project switching verified.
+- Light and dark themes and mobile responsiveness verified.
+
+### Regression Resolution
+
+The existing event ingestion test fixtures used identical destination URLs for endpoints with matching subscriptions. The introduction of duplicate endpoint prevention caused the test setup to return HTTP 409 instead of HTTP 201.
+
+The test fixtures were updated to use distinct destination URLs while preserving all existing event fanout behaviour and test assertions. All 12 event ingestion tests and the complete regression suite passed after the correction.
+
+### Known Limitations
+
+- Overlapping but non-identical event subscriptions are permitted without a warning.
+- Duplicate endpoint prevention is enforced at the service layer rather than through a database uniqueness constraint.
+- Existing duplicate endpoint configurations are not automatically removed.
+- The frontend bundle-size warning remains non-blocking.
+- Dashboard overview monitoring statistics remain placeholders.
+
+No additional dependencies or database migrations were required.

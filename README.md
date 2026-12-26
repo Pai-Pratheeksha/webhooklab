@@ -11,7 +11,10 @@ WebhookLab enables developers to publish events, configure webhook endpoints, mo
 - Automatic token renewal and cross-tab session synchronization
 - Responsive developer dashboard with light and dark themes
 - Project management and project-scoped API keys
-- Webhook endpoint management and event subscriptions
+- Webhook endpoint management with creation, editing, activation, deactivation and soft deletion
+- Event subscriptions and one-time signing-secret disclosure
+- Duplicate endpoint configuration prevention with concurrency protection
+- Project-wide endpoint statistics and paginated listings
 - Idempotent event ingestion
 - Transactional outbox and asynchronous delivery
 - Automatic retries with exponential backoff and jitter
@@ -125,12 +128,15 @@ Use the same hostname for both the frontend and backend during local development
 - Cross-tab authentication synchronization
 - Periodic expired-session cleanup
 
+
 ## Validation
 
-- 107 automated backend tests passed across 10 test files
+- 122 automated backend tests passed across 11 test files
 - Backend and frontend production builds passed
 - Frontend ESLint validation passed
 - Browser session persistence and concurrency checks passed
+- Project and endpoint management interfaces passed functional validation
+- Duplicate endpoint prevention and concurrent creation protection verified
 
 ## Documentation
 
@@ -153,9 +159,9 @@ Use the same hostname for both the frontend and backend during local development
 - [x] Frontend authentication integration
 - [x] Project management UI with search and pagination
 - [x] Persistent project selection and project-specific overview
-- [ ] Endpoint management UI
+- [x] Endpoint management UI
 - [ ] API key management and event publishing UI
 - [ ] Event and delivery monitoring UI
 - [ ] Production deployment
 
-The backend, frontend authentication and project management interfaces are implemented and locally validated. Endpoint, API key, event and delivery interfaces are under development.
+The backend, frontend authentication, project management and endpoint management interfaces are implemented and locally validated. API key management, event publishing, event monitoring and delivery monitoring interfaces are under development.

@@ -222,3 +222,31 @@ The project switcher displays the ten most recent projects. All projects remain 
 Deleting the active project clears its selection. Projects that become inaccessible are treated as unavailable when their details are fetched again.
 
 TanStack Query manages server-state caching and mutation invalidation. Dashboard monitoring data will be integrated in subsequent development stages.
+
+## Endpoint Management Architecture
+
+The frontend provides a project-scoped endpoint workspace backed by TanStack Query for server-state management. Endpoint creation, editing, activation, deactivation and deletion are performed through authenticated backend APIs.
+
+### Signing Secret Management
+
+Signing secrets are generated during endpoint creation and encrypted before database storage. The raw signing secret is returned only during creation and is excluded from subsequent endpoint retrieval and listing responses.
+
+The frontend provides a one-time signing-secret dialog with reveal, hide, copy and acknowledgment controls.
+
+### Endpoint Configuration Consistency
+
+Endpoint creation, configuration updates and deletion acquire a project-level database row lock to serialize configuration changes.
+
+Duplicate detection compares normalized destination URLs and event subscription sets within the same project. Subscription ordering, endpoint names and active status do not affect duplicate detection. Soft-deleted endpoints are excluded.
+
+Endpoint destination URLs cannot be changed after delivery history exists, preserving the association between historical deliveries and their destinations.
+
+### Statistics and Pagination
+
+Endpoint statistics and paginated records are retrieved within a repeatable-read transaction to maintain a consistent view of project-wide endpoint data.
+
+The frontend displays total, active and inactive endpoint counts independently of the current page. Successful mutations invalidate the relevant endpoint queries so that listings and statistics remain synchronized.
+
+### Design Limitations
+
+Duplicate prevention is enforced through backend service methods rather than a database uniqueness constraint. Different subscription sets may overlap, and existing duplicate records are not automatically removed.
