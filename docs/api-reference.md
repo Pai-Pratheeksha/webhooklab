@@ -258,6 +258,91 @@ Deactivate an endpoint using:
 }
 ```
 
+### Endpoint Listing and Pagination
+
+`GET /projects/:projectId/endpoints` accepts the following query parameters:
+
+| Parameter | Default | Validation |
+| --- | --- | --- |
+| page | 1 | Integer from 1 to 10000 |
+| limit | 10 | Integer from 1 to 100 |
+
+Example:
+
+`GET /projects/:projectId/endpoints?page=1&limit=9`
+
+Only non-deleted endpoints belonging to the specified project are returned. Results are ordered by creation time descending, with endpoint ID as a deterministic tie-breaker.
+
+Example response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "endpoints": [
+      {
+        "id": "<endpoint_id>",
+        "projectId": "<project_id>",
+        "name": "Order Service",
+        "url": "https://your-service.example/webhook",
+        "eventTypes": ["order.created"],
+        "isActive": true,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      }
+    ],
+    "statistics": {
+      "total": 1,
+      "active": 1,
+      "inactive": 0
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 9,
+      "total": 1,
+      "totalPages": 1
+    }
+  }
+}
+```
+
+### Endpoint Statistics
+
+| Field | Description |
+| --- | --- |
+| statistics.total | Total number of non-deleted endpoints |
+| statistics.active | Number of active endpoints |
+| statistics.inactive | Number of inactive endpoints |
+
+Statistics represent the entire project rather than only the current page. Soft-deleted endpoints are excluded from all statistics.
+
+### Duplicate Endpoint Configuration
+
+An endpoint configuration is considered a duplicate when another non-deleted endpoint in the same project has the same normalized destination URL and identical event subscriptions.
+
+- Event subscription ordering does not affect duplicate detection.
+- Event subscription matching is case-sensitive.
+- Endpoint names and active status do not affect duplicate detection.
+- The same destination URL may be used with different event subscriptions.
+- Identical configurations are permitted in different projects.
+- Soft-deleted configurations may be registered again.
+- Concurrent creation requests are serialized to prevent duplicate configurations.
+
+Duplicate creation or configuration updates return HTTP 409 with the error code `DUPLICATE_ENDPOINT`.
+
+Example error response:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "DUPLICATE_ENDPOINT",
+    "message": "An endpoint with the same destination URL and event subscriptions already exists in this project"
+  }
+}
+```
+
+
 ## Event Ingestion
 
 POST /events
@@ -365,13 +450,16 @@ A successful replay request returns HTTP 202 and creates a new delivery.
 
 ## Pagination
 
-Paginated list endpoints support page and limit.
+Paginated list endpoints support page and limit query parameters.
 
-Default page: 1.
+| Resource | Default Page | Default Limit | Maximum Limit |
+| --- | ---: | ---: | ---: |
+| Projects | 1 | 10 | 100 |
+| Endpoints | 1 | 10 | 100 |
+| Events | 1 | 20 | 100 |
+| Deliveries | 1 | 20 | 100 |
 
-Default limit: 20.
-
-Maximum limit: 100.
+Resource-specific filters and validation rules are documented in their respective API sections.
 
 ## Outbound Webhook Format
 

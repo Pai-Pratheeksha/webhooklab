@@ -72,7 +72,9 @@ src/
 │   ├── shared/
 │   └── ui/
 ├── features/
-│   └── auth/
+│   ├── auth/
+│   ├── endpoints/
+│   └── projects/
 ├── hooks/
 ├── lib/
 ├── pages/
@@ -82,7 +84,7 @@ src/
 
 ## Development Status
 
-The dashboard foundation and authentication are complete.
+The dashboard foundation, authentication, project management and endpoint management interfaces are implemented and locally validated.
 
 ## Project Management
 
@@ -96,6 +98,26 @@ Implemented features:
 - Project-specific overview with loading, error and empty states.
 - Responsive layouts with light and dark themes.
 
-Endpoint configuration, API key management, event history and delivery monitoring interfaces are upcoming features.
 
-Dashboard statistics remain placeholders until monitoring integration is completed.
+## Endpoint Management
+
+Implemented features:
+
+- Project-scoped endpoint listing with responsive endpoint cards.
+- Create, edit, activate, deactivate and soft-delete endpoints.
+- Event subscription management with support for all-event subscriptions.
+- One-time signing-secret dialog with reveal, hide, copy and acknowledgment controls.
+- Project-wide total, active and inactive endpoint statistics.
+- Paginated endpoint listings with automatic page adjustment after deletion.
+- Duplicate endpoint configuration error handling.
+- Form validation and loading, empty and error states.
+- Responsive layouts with light and dark themes.
+
+## Upcoming Features
+
+- API key management and event publishing.
+- Event history and event details.
+- Delivery monitoring, attempt history and manual replay.
+- Dashboard monitoring statistics and activity visualization.
+
+Dashboard overview statistics remain placeholders until monitoring integration is completed.

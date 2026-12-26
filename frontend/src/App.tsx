@@ -44,6 +44,10 @@ const FeaturePage = lazy(() =>
   }))
 );
 
+const EndpointsPage = lazy(
+  () => import("@/pages/endpoints-page")
+);
+
 export default function App() {
   return (
     <Suspense fallback={<AuthLoading />}>
@@ -73,12 +77,7 @@ export default function App() {
 
             <Route
               path="endpoints"
-              element={
-                <FeaturePage
-                  title="Endpoints"
-                  description="Configure and manage webhook destinations."
-                />
-              }
+              element={<EndpointsPage />}
             />
 
             <Route
