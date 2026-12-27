@@ -10,7 +10,12 @@ WebhookLab enables developers to publish events, configure webhook endpoints, mo
 - Secure authentication with persistent sessions
 - Automatic token renewal and cross-tab session synchronization
 - Responsive developer dashboard with light and dark themes
-- Project management and project-scoped API keys
+- Project management with search, pagination and persistent project selection
+- Project-scoped API key management with expiration and revocation
+- One-time API key disclosure and secure credential handling
+- Project-wide API key statistics and paginated listings
+- Dashboard-based event publishing with JSON payload editing
+- Event publishing results and idempotency conflict handling
 - Webhook endpoint management with creation, editing, activation, deactivation and soft deletion
 - Event subscriptions and one-time signing-secret disclosure
 - Duplicate endpoint configuration prevention with concurrency protection
@@ -131,12 +136,15 @@ Use the same hostname for both the frontend and backend during local development
 
 ## Validation
 
-- 122 automated backend tests passed across 11 test files
-- Backend and frontend production builds passed
+- 134 automated backend tests passed across 12 test files
+- Backend TypeScript validation and frontend production build passed
 - Frontend ESLint validation passed
 - Browser session persistence and concurrency checks passed
-- Project and endpoint management interfaces passed functional validation
+- Project, endpoint and API key management interfaces passed functional validation
 - Duplicate endpoint prevention and concurrent creation protection verified
+- API key expiration, revocation and project isolation verified
+- Dashboard event publishing and end-to-end signed webhook delivery verified
+- Idempotent event publishing and conflict handling verified
 
 ## Documentation
 
@@ -160,8 +168,9 @@ Use the same hostname for both the frontend and backend during local development
 - [x] Project management UI with search and pagination
 - [x] Persistent project selection and project-specific overview
 - [x] Endpoint management UI
-- [ ] API key management and event publishing UI
+- [x] API key management UI
+- [x] Event publishing UI
 - [ ] Event and delivery monitoring UI
 - [ ] Production deployment
 
-The backend, frontend authentication, project management and endpoint management interfaces are implemented and locally validated. API key management, event publishing, event monitoring and delivery monitoring interfaces are under development.
+The backend, frontend authentication, project management, endpoint management, API key management and event publishing interfaces are implemented and locally validated. Event history, delivery monitoring, dashboard observability and production deployment remain upcoming milestones.

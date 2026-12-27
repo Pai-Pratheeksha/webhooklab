@@ -250,3 +250,69 @@ The frontend displays total, active and inactive endpoint counts independently o
 ### Design Limitations
 
 Duplicate prevention is enforced through backend service methods rather than a database uniqueness constraint. Different subscription sets may overlap, and existing duplicate records are not automatically removed.
+
+## API Key Management Architecture
+
+### Credential Lifecycle
+
+API keys are generated using cryptographically secure random bytes. Only the SHA-256 hash and non-secret credential metadata are retained in PostgreSQL.
+
+The raw API key is returned only during creation. The dashboard provides a one-time disclosure dialog with masking, reveal, copy and acknowledgment controls.
+
+API keys may have an optional expiration timestamp. Revocation permanently invalidates a credential while preserving its database record.
+
+API key authentication checks credential validity, expiration, revocation and project availability. Event ingestion revalidates the credential within the database transaction before accepting an event.
+
+### Statistics and Server-State Management
+
+API key records and project-wide statistics are retrieved within a repeatable-read transaction. A single reference timestamp is used to classify active, expired and revoked credentials consistently.
+
+The frontend uses TanStack Query for API key metadata, pagination and mutation invalidation. Periodic refetching updates expiration-related statistics while the workspace is active.
+
+Revoked credentials are counted exclusively as revoked, even when their expiration timestamp has passed.
+
+## Event Publishing Architecture
+
+### Independent Ingestion Authentication
+
+Dashboard management operations use JWT authentication, while external event ingestion uses project-scoped API keys.
+
+The event publishing interface acts as a client of the existing external ingestion API. It does not introduce a separate dashboard-specific event ingestion endpoint.
+
+The supplied API key determines the destination project. Dashboard project selection provides workspace context but does not override API key authentication.
+
+### Publishing Workflow
+
+1. The user enters an API key, event type, optional idempotency key and JSON payload.
+2. The frontend validates the credential format, event type, idempotency key and JSON object payload.
+3. A dedicated ingestion client submits the request without dashboard bearer authentication.
+4. The backend authenticates the API key and determines its associated project.
+5. The event, matching deliveries and outbox entries are persisted transactionally.
+6. The API returns the accepted event or an existing idempotent event.
+7. The dashboard displays the event identifier, HTTP status and delivery count.
+8. The publisher and worker process eligible deliveries asynchronously.
+
+### Frontend Credential Handling
+
+Raw API keys used for event publishing are held temporarily in the publishing form rather than persistent browser storage.
+
+Event publishing uses a separate HTTP client without dashboard authentication renewal or automatic request retries.
+
+Credential-related errors are presented without intentionally exposing raw API keys or sensitive request configuration.
+
+The API key field is cleared after successful publishing. Switching the selected project clears the publishing form and previous results.
+
+### Publishing Semantics
+
+HTTP 202 indicates that a new event has been accepted. HTTP 200 indicates that an existing idempotent event has been returned.
+
+A successful ingestion response does not guarantee successful webhook delivery. Delivery execution remains asynchronous and is monitored separately.
+
+An event may be accepted with zero deliveries when no active endpoint matches its event type.
+
+### Design Limitations
+
+- API key masking is a visual privacy control rather than protection against browser developer tools or compromised browser scripts.
+- The dashboard cannot guarantee that a manually entered API key belongs to the currently selected project.
+- Expiration statistics may briefly lag behind credential expiration between frontend refetches.
+- Event and delivery history interfaces are integrated in subsequent development stages.

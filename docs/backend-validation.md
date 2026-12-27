@@ -1,6 +1,6 @@
 # Backend Validation
 
-Last regression validation: December 25, 2026
+Last regression validation: December 26, 2026
 
 
 ## Automated Regression Tests
@@ -12,17 +12,18 @@ Last regression validation: December 25, 2026
 | Delivery and event monitoring | 15 |
 | Endpoint management | 23 |
 | Endpoint configuration | 15 |
+| API key management and credential lifecycle | 12 |
 | Queue-loss reconciliation | 3 |
 | Lease recovery | 6 |
 | CORS configuration | 6 |
 | Authentication API | 10 |
 | Authentication session lifecycle | 6 |
 | Retry delay | 7 |
-| Total | 122 |
+| Total | 134 |
 
-All 11 test files passed with no failed or skipped tests.
+All 12 test files passed with no failed or skipped tests.
 
-Final regression execution time: 38.85 seconds.
+Final regression execution time: 44.37 seconds.
 
 ## Build and Dependency Validation
 
@@ -168,9 +169,9 @@ The temporary endpoint was deactivated, the HTTPS tunnel was closed and the test
 
 The planned backend features have been implemented and passed local functional, reliability, security and regression validation.
 
-The frontend authentication, project management and endpoint management interfaces have passed local validation.
+The frontend authentication, project management, endpoint management, API key management and event publishing interfaces have passed local validation.
 
-API key management, event publishing, event and delivery monitoring interfaces, production deployment and production workload validation remain upcoming milestones.
+Event history, delivery monitoring interfaces, dashboard observability, production deployment and production workload validation remain upcoming milestones.
 
 ## Day 17 - Project Management Validation
 
@@ -245,5 +246,86 @@ The test fixtures were updated to use distinct destination URLs while preserving
 - Existing duplicate endpoint configurations are not automatically removed.
 - The frontend bundle-size warning remains non-blocking.
 - Dashboard overview monitoring statistics remain placeholders.
+
+No additional dependencies or database migrations were required.
+
+## Day 19 - API Key Management and Event Publishing Validation
+
+Validation date: December 26, 2026.
+
+| Check | Result |
+| --- | --- |
+| Backend TypeScript validation | Passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+| API key lifecycle integration tests | 12/12 passed |
+| Complete backend regression suite | 134/134 passed |
+| Backend test files | 12/12 passed |
+| API key creation and disclosure verification | 10/10 passed |
+| API key expiration and revocation verification | 12/12 passed |
+| API key validation and pagination verification | 14/14 passed |
+| End-to-end event publishing verification | 9/9 passed |
+| Idempotency and conflict verification | 8/8 passed |
+| Publishing validation and credential security verification | 17/17 passed |
+| Total manual verification | 70/70 passed |
+
+The targeted API key integration suite completed in 9.89 seconds. The complete backend regression suite completed in 44.37 seconds. The final frontend production build completed in 3.94 seconds.
+
+### API Key Management Validation
+
+- API key creation and one-time credential disclosure verified.
+- Credential masking, reveal, copy and acknowledgment controls verified.
+- Automatic expiration status and statistics updates verified.
+- Permanent revocation and confirmation controls verified.
+- Revocation precedence over expiration verified.
+- Raw credential and key hash exclusion from listing responses verified.
+- Project-wide statistics and pagination consistency verified.
+- Cross-project listing isolation and revocation protection verified.
+- Expired, revoked and unknown credential rejection verified.
+
+### Event Publishing Validation
+
+- Dashboard event publishing through the external ingestion API verified.
+- Event type, API key, idempotency key and JSON payload validation verified.
+- JSON formatting and sample payload loading verified.
+- Successful event acceptance with HTTP 202 verified.
+- Idempotent duplicate recognition with HTTP 200 verified.
+- Conflicting idempotency key reuse with HTTP 409 verified.
+- Prevention of additional deliveries for duplicate and conflicting requests verified.
+- Event acceptance with zero matching endpoints verified.
+- Credential field clearing after successful publishing verified.
+- Safe credential error presentation verified.
+- Project switching and publishing result clearing verified.
+- Light and dark themes and mobile responsiveness verified.
+
+### End-to-End Delivery Results
+
+The dashboard published an order.created event to the Commerce Platform project. The event was accepted, persisted and delivered through the outbox publisher, Redis queue and delivery worker to a local test receiver exposed through a temporary HTTPS tunnel.
+
+| Metric | Observed Result |
+| --- | --- |
+| Event type | order.created |
+| Event ingestion status | HTTP 202 |
+| Matching deliveries | 1 |
+| Delivery attempts | 1 |
+| Delivery outcome | SUCCEEDED |
+| Receiver HTTP status | 200 |
+| Worker-recorded request duration | 859 ms |
+| HMAC signature verification | Passed |
+| Payload verification | Passed |
+| Duplicate ingestion status | HTTP 200 |
+| Additional deliveries from duplicate ingestion | 0 |
+| Conflicting ingestion status | HTTP 409 |
+
+These results demonstrate functional end-to-end delivery through the dashboard. The recorded request duration is an individual observation rather than a performance benchmark.
+
+### Known Limitations
+
+- The frontend bundle-size warning remains non-blocking and is deferred to the frontend polish phase.
+- API key expiration statistics may briefly lag between periodic refetches.
+- The supplied API key determines the destination project independently of dashboard project selection.
+- Browser-based credential masking does not protect against compromised scripts or developer tools.
+- Dashboard overview monitoring statistics remain placeholders.
+- Event history and delivery monitoring interfaces remain upcoming milestones.
 
 No additional dependencies or database migrations were required.

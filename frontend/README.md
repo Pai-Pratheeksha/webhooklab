@@ -72,8 +72,10 @@ src/
 │   ├── shared/
 │   └── ui/
 ├── features/
+│   ├── api-keys/
 │   ├── auth/
 │   ├── endpoints/
+│   ├── events/
 │   └── projects/
 ├── hooks/
 ├── lib/
@@ -84,7 +86,7 @@ src/
 
 ## Development Status
 
-The dashboard foundation, authentication, project management and endpoint management interfaces are implemented and locally validated.
+The dashboard foundation, authentication, project management, endpoint management, API key management and event publishing interfaces are implemented and locally validated.
 
 ## Project Management
 
@@ -113,11 +115,44 @@ Implemented features:
 - Form validation and loading, empty and error states.
 - Responsive layouts with light and dark themes.
 
+## API Key Management
+
+Implemented features:
+
+- Project-scoped API key creation and listing.
+- Optional expiration with predefined durations and custom expiration dates.
+- One-time API key disclosure with reveal, hide, copy and acknowledgment controls.
+- Active, expired and revoked credential status indicators.
+- Project-wide API key statistics with periodic refresh.
+- Paginated API key listings.
+- Permanent revocation with name-based confirmation.
+- Retention of revoked credential records for visibility.
+- Form validation and loading, empty and error states.
+- Responsive layouts with light and dark themes.
+
+## Event Publishing
+
+Implemented features:
+
+- Dashboard-based event publishing through the external ingestion API.
+- Independent API key authentication without dashboard bearer tokens.
+- Event type and optional idempotency key validation.
+- JSON payload editor with formatting and sample payload support.
+- Validation of JSON object payloads before submission.
+- Masked API key input with visibility controls.
+- Credential handling without persistent browser storage.
+- API key field clearing after successful publishing.
+- Publishing results with event ID, HTTP status and delivery count.
+- Duplicate event recognition and idempotency conflict handling.
+- Clear notice explaining that the supplied API key determines the destination project.
+- Project-switching behaviour that clears the publishing form and previous results.
+- Responsive layouts with light and dark themes.
+
 ## Upcoming Features
 
-- API key management and event publishing.
 - Event history and event details.
 - Delivery monitoring, attempt history and manual replay.
 - Dashboard monitoring statistics and activity visualization.
+- Frontend performance optimization and final interface polish.
 
 Dashboard overview statistics remain placeholders until monitoring integration is completed.
