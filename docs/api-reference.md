@@ -219,6 +219,97 @@ The raw API key is returned only during creation.
 
 Store it securely. Subsequent list requests do not return the raw key.
 
+### API Key Expiration
+
+API keys may be created with an optional expiration timestamp.
+
+Example:
+
+```json
+{
+  "name": "Temporary Integration",
+  "expiresAt": "2027-01-31T12:00:00.000Z"
+}
+```
+
+The expiration timestamp must be a valid ISO 8601 datetime in the future. Omitting expiresAt creates a key without an expiration date.
+
+Expired and revoked API keys cannot authenticate event ingestion requests.
+
+### API Key Listing and Pagination
+
+`GET /projects/:projectId/api-keys` accepts the following query parameters:
+
+| Parameter | Default | Validation |
+| --- | --- | --- |
+| page | 1 | Integer from 1 to 10000 |
+| limit | 10 | Integer from 1 to 100 |
+
+Example:
+
+`GET /projects/:projectId/api-keys?page=1&limit=9`
+
+Example response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "keys": [
+      {
+        "id": "<api_key_id>",
+        "projectId": "<project_id>",
+        "name": "Development Integration",
+        "keyPrefix": "whl_a1b2c3d4",
+        "lastUsedAt": null,
+        "expiresAt": null,
+        "revokedAt": null,
+        "createdAt": "<timestamp>"
+      }
+    ],
+    "statistics": {
+      "total": 1,
+      "active": 1,
+      "expired": 0,
+      "revoked": 0
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 9,
+      "total": 1,
+      "totalPages": 1
+    }
+  }
+}
+```
+
+Only keys belonging to the specified project are returned. Results are ordered by creation time descending, with API key ID as a deterministic tie-breaker.
+
+Raw API keys and key hashes are excluded from listing responses.
+
+### API Key Statistics
+
+| Field | Description |
+| --- | --- |
+| statistics.total | Total number of API key records |
+| statistics.active | Non-revoked keys that have not expired |
+| statistics.expired | Expired keys that have not been revoked |
+| statistics.revoked | Revoked keys regardless of expiration |
+
+Statistics represent the entire project rather than only the current page.
+
+The status categories are mutually exclusive. Revocation takes precedence over expiration.
+
+### API Key Revocation
+
+`DELETE /projects/:projectId/api-keys/:keyId`
+
+Revocation returns HTTP 204 and permanently invalidates the credential.
+
+Both active and expired keys can be revoked. Revoked records remain visible in subsequent listing responses.
+
+Revocation prevents future authenticated ingestion requests but does not cancel previously accepted events or their deliveries.
+
 ## Endpoint Management
 
 All routes require JWT authentication.
@@ -349,11 +440,23 @@ POST /events
 
 Authentication: project API key.
 
+The supplied API key determines the destination project. External applications do not need to provide a project ID, project name or dashboard access token.
+
+The dashboard event publishing interface uses the same ingestion API as external applications. The selected dashboard project does not override the project associated with the supplied API key.
+
+The request body accepts an event type and a JSON object payload. Unknown top-level request fields are rejected.
+
 Optional header:
 
 ```http
 Idempotency-Key: order-1001-created
 ```
+
+Idempotency keys must contain between 1 and 255 visible ASCII characters without spaces.
+
+Idempotency is scoped to the authenticated project. Reusing the same key with equivalent event content returns the original event and its original delivery count. Reusing the key with different content returns HTTP 409.
+
+Events without matching active endpoints are accepted with a delivery count of zero.
 
 Request:
 
@@ -455,6 +558,7 @@ Paginated list endpoints support page and limit query parameters.
 | Resource | Default Page | Default Limit | Maximum Limit |
 | --- | ---: | ---: | ---: |
 | Projects | 1 | 10 | 100 |
+| API Keys | 1 | 10 | 100 |
 | Endpoints | 1 | 10 | 100 |
 | Events | 1 | 20 | 100 |
 | Deliveries | 1 | 20 | 100 |

@@ -1,3 +1,4 @@
+
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/app-error.js";
 import {
@@ -103,6 +104,9 @@ export async function listProjectApiKeys(
         );
       }
 
+      // Use one timestamp for consistent status classification.
+      const now = new Date();
+
       const where = { projectId };
 
       const keys = await tx.apiKey.findMany({
@@ -116,10 +120,48 @@ export async function listProjectApiKeys(
         take: limit,
       });
 
-      const total = await tx.apiKey.count({ where });
+      const active = await tx.apiKey.count({
+        where: {
+          projectId,
+          revokedAt: null,
+          OR: [
+            { expiresAt: null },
+            { expiresAt: { gt: now } },
+          ],
+        },
+      });
+
+      const expired = await tx.apiKey.count({
+        where: {
+          projectId,
+          revokedAt: null,
+          expiresAt: {
+            lte: now,
+          },
+        },
+      });
+
+      const revoked = await tx.apiKey.count({
+        where: {
+          projectId,
+          revokedAt: {
+            not: null,
+          },
+        },
+      });
+
+      const total = active + expired + revoked;
 
       return {
         keys,
+
+        statistics: {
+          total,
+          active,
+          expired,
+          revoked,
+        },
+
         pagination: {
           page,
           limit,

@@ -44,8 +44,16 @@ const FeaturePage = lazy(() =>
   }))
 );
 
+const EventsPage = lazy(
+  () => import("@/pages/events-page")
+);
+
 const EndpointsPage = lazy(
   () => import("@/pages/endpoints-page")
+);
+
+const ApiKeysPage = lazy(
+  () => import("@/pages/api-keys-page")
 );
 
 export default function App() {
@@ -82,23 +90,10 @@ export default function App() {
 
             <Route
               path="api-keys"
-              element={
-                <FeaturePage
-                  title="API Keys"
-                  description="Manage credentials for secure event publishing."
-                />
-              }
+              element={<ApiKeysPage />}
             />
 
-            <Route
-              path="events"
-              element={
-                <FeaturePage
-                  title="Events"
-                  description="Publish and inspect incoming events."
-                />
-              }
-            />
+            <Route path="events" element={<EventsPage />} />
 
             <Route
               path="deliveries"
