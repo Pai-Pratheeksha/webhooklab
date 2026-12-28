@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from "react";
 
 import {
@@ -48,6 +47,10 @@ const EventsPage = lazy(
   () => import("@/pages/events-page")
 );
 
+const EventDetailsPage = lazy(
+  () => import("@/pages/event-details-page")
+);
+
 const EndpointsPage = lazy(
   () => import("@/pages/endpoints-page")
 );
@@ -93,7 +96,15 @@ export default function App() {
               element={<ApiKeysPage />}
             />
 
-            <Route path="events" element={<EventsPage />} />
+            <Route
+              path="events"
+              element={<EventsPage />}
+            />
+
+            <Route
+              path="events/:eventId"
+              element={<EventDetailsPage />}
+            />
 
             <Route
               path="deliveries"

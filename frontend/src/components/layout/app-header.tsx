@@ -28,14 +28,28 @@ const pageTitles: Record<string, string> = {
   "/deliveries": "Deliveries",
 };
 
+function getPageTitle(pathname: string): string {
+  const normalizedPath =
+    pathname.replace(/\/+$/, "") || "/";
+
+  if (normalizedPath.startsWith("/events/")) {
+    return "Event details";
+  }
+
+  if (normalizedPath.startsWith("/deliveries/")) {
+    return "Delivery details";
+  }
+
+  return pageTitles[normalizedPath] ?? "Workspace";
+}
+
 export function AppHeader() {
   const { pathname } = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
 
-  const pageTitle =
-    pageTitles[pathname] ?? "Workspace";
+  const pageTitle = getPageTitle(pathname);
 
   return (
     <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur md:px-6">
