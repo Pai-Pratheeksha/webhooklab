@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from "react";
 
 import {
@@ -37,12 +38,6 @@ const ProjectsPage = lazy(() =>
   }))
 );
 
-const FeaturePage = lazy(() =>
-  import("@/pages/feature-page").then((module) => ({
-    default: module.FeaturePage,
-  }))
-);
-
 const EventsPage = lazy(
   () => import("@/pages/events-page")
 );
@@ -57,6 +52,14 @@ const EndpointsPage = lazy(
 
 const ApiKeysPage = lazy(
   () => import("@/pages/api-keys-page")
+);
+
+const DeliveriesPage = lazy(
+  () => import("@/pages/deliveries-page")
+);
+
+const DeliveryDetailsPage = lazy(
+  () => import("@/pages/delivery-details-page")
 );
 
 export default function App() {
@@ -108,12 +111,12 @@ export default function App() {
 
             <Route
               path="deliveries"
-              element={
-                <FeaturePage
-                  title="Deliveries"
-                  description="Monitor delivery status, attempts and retries."
-                />
-              }
+              element={<DeliveriesPage />}
+            />
+
+            <Route
+              path="deliveries/:deliveryId"
+              element={<DeliveryDetailsPage />}
             />
           </Route>
         </Route>
