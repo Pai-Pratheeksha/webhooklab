@@ -8,6 +8,7 @@ import {
   create,
   list,
   getById,
+  getStatistics,
   update,
   remove,
 } from "./project.controller.js";
@@ -25,6 +26,8 @@ router.use("/:projectId/api-keys", apiKeyRoutes);
 router.use("/:projectId/endpoints", endpointRoutes);
 router.use("/:projectId/deliveries", deliveryRoutes);
 router.use("/:projectId/events", eventQueryRoutes);
+
+router.get("/:projectId/statistics", getStatistics);
 
 router.post("/", create);
 router.get("/", list);

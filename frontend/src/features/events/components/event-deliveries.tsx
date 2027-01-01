@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -219,6 +221,7 @@ export function EventDeliveries({
                   <TableHead>Delivery type</TableHead>
                   <TableHead>Created at</TableHead>
                   <TableHead>Delivered at</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -323,6 +326,14 @@ export function EventDeliveries({
                             )
                           : "—"}
                       </span>
+                    </TableCell>
+                    <TableCell>
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={`/deliveries/${delivery.id}`} aria-label={`View delivery ${delivery.id}`}>
+                          View delivery
+                          <ArrowUpRight className="size-3.5" />
+                        </Link>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -16,6 +16,10 @@ import {
   deleteProject,
 } from "./project.service.js";
 
+import {
+  getProjectStatistics,
+} from "./project-statistics.service.js";
+
 function requireUserId(req: Request): string {
   if (!req.userId) {
     throw new AppError(
@@ -70,6 +74,29 @@ export async function getById(
   res.status(200).json({
     success: true,
     data: { project },
+  });
+}
+
+export async function getStatistics(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const userId = requireUserId(req);
+
+  const projectId = projectIdSchema.parse(
+    req.params.projectId
+  );
+
+  const statistics = await getProjectStatistics(
+    userId,
+    projectId
+  );
+
+  res.setHeader("Cache-Control", "no-store");
+
+  res.status(200).json({
+    success: true,
+    data: { statistics },
   });
 }
 
